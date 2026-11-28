@@ -27,12 +27,12 @@ const content: Record<ResultFilter, ResultContent> = {
       "Explore computer vision, route optimization, machine learning, and full-stack projects.",
   },
   experience: {
-    count: "About 3 results (0.01s)",
+    count: "About 2 results (0.01s)",
     title: "Experience",
     url: "rayxu.dev/experience",
     href: "#projects",
     description:
-      "Experience spanning software engineering, testing, and mentoring 30 students through a coding circle.",
+      "Software engineering internships at TiriVelo and Nokia, covering GPS tracking and test automation.",
   },
   contact: {
     count: "About 5 results (0.01s)",

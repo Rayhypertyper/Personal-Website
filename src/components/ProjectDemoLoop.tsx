@@ -1,58 +1,50 @@
 import { Pause, Play } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+
+const REDUCED_MOTION_QUERY = "(prefers-reduced-motion: reduce)";
 
 interface ProjectDemoLoopProps {
+  className?: string;
   title: string;
   src: string;
   poster: string;
   width: number;
   height: number;
-  lazy?: boolean;
   suspended: boolean;
+  children?: ReactNode;
 }
 
-export function ProjectDemoLoop({ title, src, poster, width, height, lazy, suspended }: ProjectDemoLoopProps) {
+export function ProjectDemoLoop({
+  className = "projects-feature__media", title, src, poster, width, height, suspended, children,
+}: ProjectDemoLoopProps) {
   const videoRef = useRef<HTMLVideoElement>(null);
-  const playbackPreference = useRef<boolean | null>(null);
+  const [reducedMotion, setReducedMotion] = useState(() => window.matchMedia(REDUCED_MOTION_QUERY).matches);
+  const [playbackPreference, setPlaybackPreference] = useState<boolean | null>(null);
   const [playing, setPlaying] = useState(false);
+  const shouldPlay = !suspended && (playbackPreference ?? !reducedMotion);
+
+  useEffect(() => {
+    const motion = window.matchMedia(REDUCED_MOTION_QUERY);
+    const updateMotion = () => setReducedMotion(motion.matches);
+    motion.addEventListener("change", updateMotion);
+    return () => motion.removeEventListener("change", updateMotion);
+  }, []);
 
   useEffect(() => {
     const video = videoRef.current;
-    if (!video || suspended) return;
-
-    const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
-    let inView = false;
-
-    const syncPlayback = () => {
-      const shouldPlay = playbackPreference.current ?? !motion.matches;
-      if (shouldPlay && inView && !document.hidden) {
-        void video.play().catch(() => {});
-      } else {
-        video.pause();
-      }
-    };
-
-    const observer = new IntersectionObserver(([entry]) => {
-      inView = entry.isIntersecting;
-      syncPlayback();
-    });
-    observer.observe(video);
-    motion.addEventListener("change", syncPlayback);
-    document.addEventListener("visibilitychange", syncPlayback);
-
-    return () => {
-      observer.disconnect();
-      motion.removeEventListener("change", syncPlayback);
-      document.removeEventListener("visibilitychange", syncPlayback);
+    if (!video) return;
+    if (shouldPlay) {
+      void video.play().catch(() => {});
+    } else {
       video.pause();
-    };
-  }, [suspended]);
+    }
+  }, [shouldPlay]);
 
   const togglePlayback = () => {
     const video = videoRef.current;
     if (!video) return;
 
-    playbackPreference.current = video.paused;
+    setPlaybackPreference(video.paused);
     if (video.paused) {
       void video.play().catch(() => {});
     } else {
@@ -61,7 +53,7 @@ export function ProjectDemoLoop({ title, src, poster, width, height, lazy, suspe
   };
 
   return (
-    <div className="projects-feature__media">
+    <div className={className}>
       <video
         ref={videoRef}
         className="projects-feature__video"
@@ -69,8 +61,8 @@ export function ProjectDemoLoop({ title, src, poster, width, height, lazy, suspe
         poster={poster}
         width={width}
         height={height}
-        {...(lazy ? { loading: "lazy" } : {})}
         preload="none"
+        autoPlay={shouldPlay}
         loop
         muted
         playsInline
@@ -78,10 +70,12 @@ export function ProjectDemoLoop({ title, src, poster, width, height, lazy, suspe
         onPlay={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
       />
+      {children}
       {!suspended && (
         <button
           type="button"
           className="projects-feature__preview-toggle"
+          data-playing={playing}
           aria-label={`${playing ? "Pause" : "Play"} ${title} preview`}
           onClick={togglePlayback}
         >

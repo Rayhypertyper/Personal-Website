@@ -1,0 +1,61 @@
+@font-face {
+  font-family: "Hedvig Letters Serif";
+  src: url("/fonts/hedvig-letters-serif.woff2") format("woff2");
+  font-display: swap;
+  font-weight: 400;
+}
+
+@font-face {
+  font-family: "Satoshi";
+  src: url("/fonts/satoshi.woff2") format("woff2");
+  font-display: swap;
+  font-weight: 300 900;
+}
+
+@font-face {
+  font-family: "Satoshi";
+  src: url("/fonts/satoshi-italic.woff2") format("woff2");
+  font-display: swap;
+  font-style: italic;
+  font-weight: 300 900;
+}
+
+:root {
+  color-scheme: light;
+  --font-display: "Hedvig Letters Serif", ui-serif, Georgia, serif;
+  --font-body: "Satoshi", ui-sans-serif, system-ui, sans-serif;
+  --corner-radius: 3px;
+  --bg-light: oklch(97.2% 0.006 215);
+  --bg: var(--bg-light);
+  --surface: oklch(97.8% 0.004 215);
+  --surface-raised: oklch(99% 0.004 215);
+  --surface-soft: oklch(94% 0.009 215);
+  --text: oklch(16% 0.032 250);
+  --text-secondary: oklch(34% 0.022 245);
+  --muted: oklch(49% 0.018 240);
+  --line: oklch(84% 0.010 225);
+  --accent: oklch(68% 0.172 50);
+  --accent-hover: oklch(75% 0.15 52);
+  --accent-strong: oklch(52% 0.15 48);
+  --accent-soft: color-mix(in oklab, var(--accent) 13%, var(--surface));
+  --on-accent: oklch(16% 0.032 250);
+  --dark-surface: oklch(21% 0.026 249);
+  --on-dark: var(--bg-light);
+  --on-dark-muted: oklch(84% 0.013 235);
+  --on-dark-accent: oklch(82% 0.13 53);
+  --dark-line: oklch(48% 0.015 249);
+  --shadow-panel: 0 5px 18px color-mix(in oklab, var(--dark-surface) 9%, transparent);
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: var(--dark-surface);
+  --surface: oklch(24% 0.025 249);
+  --surface-raised: oklch(29% 0.024 249);
+  --surface-soft: oklch(32% 0.022 249);
+  --text: var(--on-dark);
+  --text-secondary: var(--on-dark-muted);
+  --muted: oklch(75% 0.015 238);
+  --line: var(--dark-line);
+  --accent-strong: var(--on-dark-accent);
+}

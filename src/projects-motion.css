@@ -16,20 +16,26 @@
   min-inline-size: 36px;
   min-block-size: 36px;
   border: 1px solid rgb(255 255 255 / 45%);
-  border-radius: 50%;
-  background: #111c27;
-  color: #fff;
+  border-radius: var(--corner-radius);
+  background: var(--dark-surface);
+  color: var(--on-dark);
   cursor: pointer;
 }
 
 .projects-feature__preview-toggle:hover,
 .projects-feature__preview-toggle:focus-visible {
-  background: #263044;
+  background: var(--on-accent);
 }
 
 .projects-feature__preview-toggle:focus-visible {
   outline: 2px solid #fff;
   outline-offset: 2px;
+}
+
+@media (hover: hover) {
+  .projects-feature__media:not(:hover) .projects-feature__preview-toggle[data-playing="true"]:not(:focus-visible) {
+    opacity: 0;
+  }
 }
 
 @media (pointer: coarse) {

@@ -103,6 +103,10 @@
   position: relative;
   isolation: isolate;
   transition: box-shadow 240ms ease, border-color 240ms ease;
+  border: 1px solid var(--line);
+  border-radius: var(--corner-radius);
+  background: var(--surface);
+  box-shadow: var(--shadow-panel);
 }
 
 .halo-search-input::before {
@@ -114,11 +118,11 @@
   background: conic-gradient(
     from var(--search-halo-angle),
     transparent 0deg 34deg,
-    rgba(224, 145, 111, 0.08) 70deg,
-    rgba(211, 125, 91, 0.85) 118deg,
-    rgba(238, 191, 151, 0.66) 154deg,
+    color-mix(in oklab, var(--accent) 8%, transparent) 70deg,
+    color-mix(in oklab, var(--accent) 85%, transparent) 118deg,
+    color-mix(in oklab, var(--accent-hover) 66%, transparent) 154deg,
     transparent 202deg 260deg,
-    rgba(187, 141, 157, 0.66) 308deg,
+    color-mix(in oklab, var(--accent) 66%, transparent) 308deg,
     transparent 348deg
   );
   content: "";
@@ -131,11 +135,9 @@
 }
 
 .halo-search-input:focus-within {
-  border-color: rgba(196, 111, 76, 0.42);
+  border-color: var(--accent-strong);
   box-shadow:
-    0 13px 30px rgba(49, 42, 35, 0.09),
-    0 0 0 4px rgba(196, 111, 76, 0.075),
-    inset 0 1px 0 rgba(255, 255, 255, 0.96);
+    0 0 0 1px var(--accent-strong);
 }
 
 .halo-search-input:focus-within::before {
@@ -172,12 +174,12 @@
 
 .search-bar__effects::before {
   left: 12%;
-  background: radial-gradient(ellipse, rgba(239, 180, 148, 0.84), transparent 67%);
+  background: radial-gradient(ellipse, color-mix(in oklab, var(--accent) 30%, transparent), transparent 67%);
 }
 
 .search-bar__effects::after {
   right: 7%;
-  background: radial-gradient(ellipse, rgba(219, 182, 170, 0.68), transparent 69%);
+  background: radial-gradient(ellipse, color-mix(in oklab, var(--accent-hover) 28%, transparent), transparent 69%);
 }
 
 .halo-search-input:focus-within .search-bar__effects {
@@ -240,7 +242,7 @@
 
 .halo-search-input__field {
   position: relative;
-  font-family: "Polaris", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: var(--font-body);
   font-weight: 500;
   line-height: 1.3;
   letter-spacing: -0.02em;
@@ -250,6 +252,11 @@
   display: block;
   font: inherit;
   letter-spacing: inherit;
+}
+
+/* The enclosing search bar provides the visible focus treatment. */
+.halo-search-input__field input:focus-visible {
+  outline: none;
 }
 
 .halo-search-input[data-loading="true"] .halo-search-input__field input {
@@ -264,7 +271,7 @@
   left: 0;
   max-width: 100%;
   overflow: hidden;
-  color: #8f422b;
+  color: var(--accent-strong);
   font: inherit;
   line-height: inherit;
   letter-spacing: inherit;
@@ -287,8 +294,9 @@
   padding: 0;
   border: 0;
   background: transparent;
-  color: #7d8390;
+  color: var(--muted);
   cursor: pointer;
+  border-radius: var(--corner-radius);
 }
 
 .halo-search-input__clear svg {
@@ -297,28 +305,28 @@
 }
 
 .halo-search-input__clear:hover {
-  color: #8f422b;
+  color: var(--accent-strong);
 }
 
 .halo-search-input[data-translucent="true"] {
-  background-color: rgba(255, 255, 255, 0.74);
+  background-color: color-mix(in oklab, var(--surface) 86%, transparent);
 }
 
 html[data-theme="dark"] .halo-search-input__icon {
-  color: #aacaff !important;
+  color: var(--accent-strong) !important;
 }
 
 html[data-theme="dark"] .halo-search-input__clear {
-  color: #9fb4d1;
+  color: var(--muted);
 }
 
 html[data-theme="dark"] .halo-search-input__clear:hover {
-  color: #f2b39a;
-  background: rgba(196, 111, 76, 0.18);
+  color: var(--accent-strong);
+  background: var(--accent-soft);
 }
 
 html[data-theme="dark"] .halo-search-input[data-translucent="true"] {
-  background-color: rgba(17, 31, 55, 0.72) !important;
+  background-color: color-mix(in oklab, var(--surface) 86%, transparent) !important;
 }
 
 @keyframes search-bar-halo-orbit {

@@ -84,7 +84,7 @@ export function HaloSearchInput({
 
       <Search
         aria-hidden="true"
-        className="halo-search-input__icon h-7 w-7 shrink-0 text-[#5c6679] sm:h-8 sm:w-8 lg:h-[34px] lg:w-[34px]"
+        className="halo-search-input__icon h-7 w-7 shrink-0 text-[color:var(--muted)] sm:h-8 sm:w-8 lg:h-[34px] lg:w-[34px]"
         strokeWidth={1.8}
       />
 
@@ -92,7 +92,7 @@ export function HaloSearchInput({
         <span className="sr-only">{ariaLabel}</span>
         <input
           ref={inputRef}
-          className="w-full min-w-0 bg-transparent text-[#313949] caret-[#8f422b] outline-none placeholder:text-[#687286]"
+          className="w-full min-w-0 bg-transparent text-[color:var(--text)] caret-[var(--accent-strong)] outline-none placeholder:text-[color:var(--muted)]"
           type="text"
           value={value}
           readOnly={readOnly}
@@ -123,7 +123,7 @@ export function HaloSearchInput({
 
       {value.length > 0 && !readOnly && (
         <button
-          className="halo-search-input__clear grid shrink-0 place-items-center rounded-full transition-[color,background-color,transform] duration-200 hover:bg-[#f5e5dc] hover:text-[#8f422b] focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#c46f4c]/20 motion-reduce:transition-none"
+          className="halo-search-input__clear grid shrink-0 place-items-center transition-[color,background-color,transform] duration-200 hover:bg-[var(--accent-soft)] motion-reduce:transition-none"
           type="button"
           aria-label="Clear search"
           onClick={handleClear}

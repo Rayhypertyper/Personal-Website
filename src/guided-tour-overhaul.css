@@ -76,7 +76,6 @@ html[data-tour-implementation="overhaul"] .tour-page-text__original { display: c
 /* Hide only the current stop's copy; its original still reserves the layout. */
 html[data-tour-implementation="overhaul"] :is(
   #results[data-active-tour-stop="identity"] [data-tour-target="identity"],
-  #results[data-active-tour-stop="positioning"] [data-tour-target="positioning"],
   #results[data-active-tour-stop="keyboard"] [data-tour-target="keyboard"],
   #results[data-active-tour-stop="aircad"] [data-tour-target="aircad"],
   #results[data-active-tour-stop="experience"] [data-tour-target="experience"],
@@ -89,7 +88,6 @@ html[data-tour-implementation="overhaul"] :is(
 }
 html[data-tour-implementation="overhaul"] :is(
   #results[data-active-tour-stop="identity"] [data-tour-target="identity"],
-  #results[data-active-tour-stop="positioning"] [data-tour-target="positioning"],
   #results[data-active-tour-stop="keyboard"] [data-tour-target="keyboard"],
   #results[data-active-tour-stop="aircad"] [data-tour-target="aircad"],
   #results[data-active-tour-stop="experience"] [data-tour-target="experience"],
@@ -106,10 +104,10 @@ html[data-tour-implementation="overhaul"] .tour-page-text__typed { display: bloc
 html[data-tour-implementation="overhaul"] #results[data-active-tour-stop="contact"] .contact-recruiter:has([data-tour-focus-block="contact-intro"] [data-typing-state="typing"]) h2 > span[aria-hidden] { display: none; }
 
 html[data-tour-implementation="overhaul"] .guided-tour {
-  --tour-ink: #302d2a;
-  --tour-muted: #71675e;
-  --tour-line: #e6e0d8;
-  --tour-accent: #97462d;
+  --tour-ink: var(--text);
+  --tour-muted: var(--muted);
+  --tour-line: var(--line);
+  --tour-accent: var(--accent-strong);
   position: fixed;
   z-index: 1001;
   right: max(24px, env(safe-area-inset-right));
@@ -118,11 +116,11 @@ html[data-tour-implementation="overhaul"] .guided-tour {
   max-height: calc(100dvh - 32px);
   overflow-y: auto;
   padding: 14px 20px 12px;
-  border-radius: 16px;
+  border-radius: var(--corner-radius);
   color: var(--tour-ink);
-  background: #fffefa;
+  background: var(--surface-raised);
   box-shadow: 0 12px 40px rgb(45 31 20 / 18%);
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: var(--font-body);
   text-align: left;
   scrollbar-color: var(--tour-line) transparent;
   scrollbar-width: thin;
@@ -150,7 +148,7 @@ html[data-tour-implementation="overhaul"] .guided-tour__dot {
   width: 28px;
   height: 32px;
   place-items: center;
-  border-radius: 6px;
+  border-radius: var(--corner-radius);
 }
 html[data-tour-implementation="overhaul"] .guided-tour__dot span {
   width: 8px;
@@ -159,7 +157,7 @@ html[data-tour-implementation="overhaul"] .guided-tour__dot span {
   border-radius: 50%;
   transition: background-color 160ms ease, transform 160ms ease;
 }
-html[data-tour-implementation="overhaul"] .guided-tour__dot.is-visited span { border-color: var(--tour-accent); background: #dbc2b5; }
+html[data-tour-implementation="overhaul"] .guided-tour__dot.is-visited span { border-color: var(--tour-accent); background: color-mix(in oklab, var(--accent) 30%, transparent); }
 html[data-tour-implementation="overhaul"] .guided-tour__dot[aria-current="step"] span { border-color: var(--tour-accent); background: var(--tour-accent); transform: scale(1.2); }
 html[data-tour-implementation="overhaul"] .guided-tour__dot:hover { background: #f4efe8; }
 html[data-tour-implementation="overhaul"] .guided-tour__skip {
@@ -184,7 +182,7 @@ html[data-tour-implementation="overhaul"] .guided-tour__navigation button {
   gap: 7px;
   min-height: 40px;
   padding: 0 8px;
-  border-radius: 6px;
+  border-radius: var(--corner-radius);
   font-size: 13px;
   font-weight: 500;
 }
@@ -225,7 +223,7 @@ html[data-tour-implementation="overhaul"] .guided-tour-video__caption {
   margin: 0;
   padding: 16px 24px;
   color: #f2e9df;
-  font-family: "Polaris", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: var(--font-display);
   font-size: clamp(28px, 3.2vw, 42px);
   font-weight: 500;
   line-height: 1.2;
@@ -233,32 +231,32 @@ html[data-tour-implementation="overhaul"] .guided-tour-video__caption {
   text-align: center;
   text-wrap: balance;
 }
-html[data-tour-implementation="overhaul"] .guided-tour-video__caption span { color: #f0ad88; }
+html[data-tour-implementation="overhaul"] .guided-tour-video__caption span { color: var(--on-dark-accent); }
 html[data-tour-implementation="overhaul"] .guided-tour.guided-tour--video {
-  --tour-ink: #f2e9df;
-  --tour-muted: #c5b7a9;
-  --tour-line: #4c4039;
-  --tour-accent: #f0ad88;
+  --tour-ink: var(--on-dark);
+  --tour-muted: var(--on-dark-muted);
+  --tour-line: var(--dark-line);
+  --tour-accent: var(--on-dark-accent);
   position: absolute;
   width: min(420px, calc(100vw - 32px));
   padding: 8px 16px;
   color: var(--tour-ink);
-  background: #251f1b;
+  background: var(--dark-surface);
   box-shadow: none;
   animation: none;
 }
 html[data-tour-implementation="overhaul"] .guided-tour--video .guided-tour__navigation { padding-top: 4px; }
-html[data-tour-implementation="overhaul"] .guided-tour--video button:not(:disabled):hover { background: #3a2f28; }
+html[data-tour-implementation="overhaul"] .guided-tour--video button:not(:disabled):hover { background: color-mix(in oklab, var(--on-dark) 12%, transparent); }
 
 html[data-tour-implementation="overhaul"][data-theme="dark"] .guided-tour {
-  --tour-ink: #f2e9df;
-  --tour-muted: #c5b7a9;
-  --tour-line: #4c4039;
-  --tour-accent: #f0ad88;
-  background: #251f1b;
+  --tour-ink: var(--on-dark);
+  --tour-muted: var(--on-dark-muted);
+  --tour-line: var(--dark-line);
+  --tour-accent: var(--on-dark-accent);
+  background: var(--dark-surface);
 }
-html[data-tour-implementation="overhaul"][data-theme="dark"] .guided-tour button:hover { background: #3a2f28; }
-html[data-tour-implementation="overhaul"][data-theme="dark"] .guided-tour-spotlight { stroke: #f0ad88; }
+html[data-tour-implementation="overhaul"][data-theme="dark"] .guided-tour button:hover { background: color-mix(in oklab, var(--on-dark) 12%, transparent); }
+html[data-tour-implementation="overhaul"][data-theme="dark"] .guided-tour-spotlight { stroke: var(--on-dark-accent); }
 
 /* Reserve space below real content for the floating controls. */
 html[data-tour-implementation="overhaul"][data-tour-present] .search-panel__inner { padding-bottom: 180px; }
@@ -382,26 +380,6 @@ html[data-tour-implementation="overhaul"] [data-tour-contact-nudge] .contact-sti
 }
 
 html[data-tour-implementation="overhaul"] .guided-tour-shade--leaving { animation: tour-shade-out 160ms ease-out both; }
-html[data-tour-implementation="overhaul"][data-tour-handoff="leaving"] .search-results-stack { opacity: 0; transform: translateY(-6px); transition: opacity 140ms, transform 140ms; }
-html[data-tour-implementation="overhaul"][data-tour-handoff="arriving"] .search-results-stack { animation: tour-stack-arrive 320ms cubic-bezier(0.16,1,0.3,1) both; }
-html[data-tour-implementation="overhaul"][data-tour-handoff="arriving"] .filter-result-count { animation: tour-count-roll 120ms ease-out; }
-html[data-tour-implementation="overhaul"][data-tour-handoff="arriving"] .guided-tour-shade { animation-delay: 300ms; }
-html[data-tour-implementation="overhaul"][data-tour-paused] :is(.search-results-stack, .filter-result-count) { animation-play-state: paused; }
-@keyframes tour-stack-arrive { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
-@keyframes tour-count-roll { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) {
-  html[data-tour-implementation="overhaul"][data-tour-handoff] :is(.search-results-stack, .filter-result-count) { animation: none; transition: none; transform: none; opacity: 1; }
-}
-
-html[data-tour-implementation="overhaul"] { --tour-highlight: rgb(163 81 51 / 20%); }
-html[data-tour-implementation="overhaul"][data-theme="dark"] { --tour-highlight: rgb(240 173 136 / 22%); }
-html[data-tour-implementation="overhaul"][data-tour-stop="positioning"] [data-tour-target="positioning"] .tour-typed-text__visible strong {
-  background: linear-gradient(var(--tour-highlight), var(--tour-highlight)) no-repeat 0 85% / 0% 0.5em;
-  -webkit-box-decoration-break: clone;
-  box-decoration-break: clone;
-  transition: background-size 260ms ease-out;
-}
-html[data-tour-implementation="overhaul"][data-tour-stop="positioning"] [data-tour-target="positioning"] .tour-typed-text__visible strong[data-complete="true"] { background-size: 100% 0.5em; }
 html[data-tour-implementation="overhaul"][data-tour-stop="aircad"] .aircad-doodle :is(path, circle):not(.aircad-doodle__wash, .aircad-doodle__faint, .aircad-doodle__hidden-edge) {
   stroke-dasharray: 1; stroke-dashoffset: 1; animation: tour-draw 900ms cubic-bezier(.4,0,.2,1) var(--draw-delay, 0ms) forwards;
 }
@@ -432,7 +410,6 @@ html[data-tour-implementation="overhaul"][data-tour-stop="identity"] .guided-tou
 @keyframes tour-stamp { from { transform: scale(.96); } to { transform: scale(1); box-shadow: inset 0 0 0 1px rgb(163 81 51 / 20%); } }
 @keyframes tour-arrow-nudge { 0%, 100% { translate: 0; } 50% { translate: 4px; } }
 @media (prefers-reduced-motion: reduce) {
-  html[data-tour-implementation="overhaul"][data-tour-stop="positioning"] [data-tour-target="positioning"] .tour-typed-text__visible strong { transition: none; }
   html[data-tour-implementation="overhaul"][data-tour-stop="aircad"] .aircad-doodle :is(path, circle) { animation: none !important; stroke-dashoffset: 0; }
   html[data-tour-implementation="overhaul"][data-tour-stop="experience"] :is(.experience-timeline::before, .experience-entry__node span, .experience-card__tags span, .experience-card__arrow) { animation: none; }
   html[data-tour-implementation="overhaul"][data-tour-stop="experience"] [data-tour-target="experience"] .experience-logo { opacity: 1; transition: none; }

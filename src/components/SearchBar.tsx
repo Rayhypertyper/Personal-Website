@@ -105,7 +105,7 @@ export function SearchBar({ onSearch, resetRequest, previewQuery, previewSearchi
       autoComplete="off"
       autoFocus
       blobTranslucent={false}
-      className={`search-bar mx-0 flex min-w-0 items-center rounded-full border border-[#ecebe8] bg-white shadow-[0_9px_24px_rgba(49,42,35,0.065),inset_0_1px_0_rgba(255,255,255,0.96)] lg:mx-8${isQuickSearch ? " search-bar--quick-search" : ""}`}
+      className={`search-bar mx-0 flex min-w-0 items-center lg:mx-8${isQuickSearch ? " search-bar--quick-search" : ""}`}
       isLoading={isLoading || previewSearching}
       readOnly={previewQuery != null}
       loadingAnimationKey={resetRequest.query}

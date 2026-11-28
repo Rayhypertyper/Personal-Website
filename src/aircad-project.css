@@ -10,10 +10,6 @@ html[data-projects-page="true"] .search-panel__inner {
   height: auto;
 }
 
-html[data-projects-page="true"] .social-dock {
-  display: none;
-}
-
 html[data-projects-page="true"] .projects-showcase {
   padding-bottom: 0;
   margin-bottom: clamp(-60px, -3.9vw, -24px);
@@ -30,8 +26,7 @@ html[data-projects-page="true"] .search-panel {
 }
 
 .projects-showcase .projects-feature--aircad {
-  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1.7fr);
-  grid-template-areas: "copy media";
+  grid-template-areas: "copy media media";
   min-height: 0;
   /* Pull the whole AirCAD feature closer to the divider without crowding mobile. */
   margin-top: clamp(-108px, calc(-3.9vw - 48px), -56px);
@@ -47,7 +42,7 @@ html[data-projects-page="true"] .search-panel {
   align-items: center;
   gap: 8px;
   margin-bottom: 12px;
-  color: #a85b3d;
+  color: var(--accent-strong);
   font-size: 13px;
   font-weight: 600;
   line-height: 1.5;
@@ -58,7 +53,7 @@ html[data-projects-page="true"] .search-panel {
 }
 
 html[data-theme="dark"] .aircad-recognition {
-  color: #f0ad88;
+  color: var(--accent-strong);
 }
 
 .projects-feature--aircad .projects-feature__media-frame {
@@ -135,7 +130,7 @@ html[data-theme="dark"] .aircad-recognition {
 }
 
 .projects-feature--aircad .projects-feature__media {
-  align-self: center;
+  place-self: center start;
   width: 90%;
   aspect-ratio: 16 / 9;
 }
@@ -159,9 +154,14 @@ html[data-theme="dark"] .aircad-recognition {
   .aircad-doodle--axes { left: -18px; width: 40px; }
 }
 
+@media (max-width: 1180px) {
+  .projects-showcase .projects-feature--aircad {
+    grid-template-areas: "copy media";
+  }
+}
+
 @media (max-width: 840px) {
   .projects-showcase .projects-feature--aircad {
-    grid-template-columns: minmax(0, 1fr);
     grid-template-areas: "copy" "media";
   }
 

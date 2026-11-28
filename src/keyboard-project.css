@@ -5,6 +5,12 @@
   padding-block: 64px 72px;
 }
 
+:is(.projects-feature--keyboard, .all-project__preview) .projects-feature__video {
+  object-fit: cover;
+  object-position: center bottom;
+  clip-path: none;
+}
+
 .keyboard-doodles {
   position: absolute;
   inset: 0;
@@ -47,6 +53,13 @@
   width: 90px;
   color: #9970d1;
   transform: rotate(-6deg);
+}
+
+@media (min-width: 1181px) {
+  /* Keep the keycap doodle above AirCAD's overlapping card background. */
+  .projects-feature--keyboard {
+    z-index: 1;
+  }
 }
 
 @media (max-width: 639px) {

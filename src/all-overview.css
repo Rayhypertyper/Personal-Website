@@ -1,35 +1,13 @@
-/* Bookman JF Pro is used when installed or supplied by an Adobe Fonts embed.
-   Bonum is the self-hosted Bookman-style substitute until that font is supplied. */
-@font-face {
-  font-family: "Bookman JF Pro";
-  src: local("BookmanJFPro-Italic"), local("Bookman JF Pro Italic"), local("BookmanJFPro Italic");
-  font-display: swap;
-  font-style: italic;
-  font-weight: 400;
-}
-
-@font-face {
-  font-family: "TeX Gyre Bonum";
-  src: url("/fonts/texgyrebonum-italic.otf") format("opentype");
-  font-display: swap;
-  font-style: italic;
-  font-weight: 400;
-}
-
-/* All-tab redesign: native CSS, with the portfolio's existing warm accent.
-   DESIGN_VARIANCE: 6 / MOTION_INTENSITY: 4 / VISUAL_DENSITY: 3.
-   The name and biography lead; the real project preview supports them.
-   Shape scale: 20px for media and 16px for the featured result.
-   Motion introduces the content hierarchy and acknowledges interactive targets. */
+/* The name and biography lead, supported by the original project preview. */
 
 .search-panel.all-search-panel {
-  --all-surface: #fdfcf9;
-  --all-ink: #302d2a;
-  --all-muted: #736c65;
-  --all-accent: #a35133;
-  --all-line: #e6e0d8;
-  --all-card: #fffefa;
-  --all-soft: #f4efe8;
+  --all-surface: var(--bg);
+  --all-ink: var(--text);
+  --all-muted: var(--muted);
+  --all-accent: var(--accent-strong);
+  --all-line: var(--line);
+  --all-card: var(--surface);
+  --all-soft: var(--surface-soft);
   background: var(--all-surface);
   color: var(--all-ink);
   border: 0;
@@ -69,7 +47,7 @@ main:has(.all-search-panel),
 
 .all-overview {
   min-width: 0;
-  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-family: var(--font-body);
 }
 
 .all-overview__main {
@@ -85,13 +63,68 @@ main:has(.all-search-panel),
 }
 
 .all-overview__name {
+  --name-scale-x: 1.3;
+  --name-scale-y: var(--name-scale-x);
+  width: fit-content;
   margin: 0 0 10px;
   color: var(--all-ink);
-  font-family: "Plus Jakarta Sans", system-ui, sans-serif;
+  font-family: var(--font-display);
   font-size: clamp(58px, 5.6vw, 82px);
-  font-weight: 800;
+  font-weight: 400;
   line-height: 1.12;
   letter-spacing: -0.025em;
+  /* Keep the original line box so the content below stays in place. */
+  scale: var(--name-scale-x) var(--name-scale-y);
+  transform-origin: left bottom;
+  /* Offset the R's side bearing so the visible edge aligns with the intro. */
+  translate: calc(-0.06em * var(--name-scale-x));
+}
+
+@media (min-width: 39rem) {
+  .all-overview__name {
+    --name-scale-x: 1.65;
+  }
+
+  .all-overview > .tour-cta {
+    /* Keep the entire card clickable above the heading's scaled line box. */
+    position: relative;
+    z-index: 1;
+  }
+
+  .all-overview:has(.tour-cta) .all-overview__name {
+    --name-scale-y: 2.8;
+    /* Allow the enlarged lettering to start below the full-width tour card. */
+    margin-block-start: calc(0.98em * (var(--name-scale-y) - 1));
+    transform-origin: left calc(100% + 0.075em);
+  }
+}
+
+@media (min-width: 48rem) {
+  .all-overview:has(.tour-cta) .all-overview__name {
+    --name-scale-x: 2.3;
+    --name-scale-y: 2.9;
+  }
+}
+
+@media (min-width: 62rem) {
+  .all-overview:has(.tour-cta) .all-overview__name {
+    --name-scale-x: 2.6;
+    --name-scale-y: 3.15;
+  }
+}
+
+@media (min-width: 78rem) {
+  .all-overview:has(.tour-cta) .all-overview__name {
+    --name-scale-x: 2.9;
+    --name-scale-y: 3.3;
+  }
+}
+
+@media (min-width: 87.5rem) {
+  .all-overview:has(.tour-cta) .all-overview__name {
+    --name-scale-x: 3;
+    --name-scale-y: 3.05;
+  }
 }
 
 .all-overview__name > span:not(.tour-page-text) {
@@ -100,8 +133,8 @@ main:has(.all-search-panel),
 
 .all-overview__subtitle {
   margin: 0 0 18px;
-  color: var(--all-accent);
-  font-family: "Polaris", -apple-system, BlinkMacSystemFont, sans-serif;
+  color: var(--text-secondary);
+  font-family: var(--font-body);
   font-size: clamp(22px, 2.1vw, 30px);
   font-weight: 500;
   line-height: 1.3;
@@ -190,9 +223,17 @@ main:has(.all-search-panel),
   overflow: hidden;
   padding: 0;
   border: 1px solid var(--all-line);
-  border-radius: 20px;
+  border-radius: var(--corner-radius);
   background: var(--all-soft);
-  box-shadow: 0 12px 28px -18px rgb(72 55 39 / 30%);
+  box-shadow: var(--shadow-panel);
+}
+
+.all-project__preview .projects-feature__media {
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
 }
 
 .all-project__preview img {
@@ -215,9 +256,9 @@ main:has(.all-search-panel),
 .all-project__details h2 {
   margin: 0;
   color: var(--all-ink);
-  font-family: "Polaris", -apple-system, BlinkMacSystemFont, sans-serif;
+  font-family: var(--font-display);
   font-size: clamp(21px, 1.85vw, 27px);
-  font-weight: 500;
+  font-weight: 400;
   letter-spacing: -0.045em;
   line-height: 1.25;
 }
@@ -274,7 +315,7 @@ main:has(.all-search-panel),
   min-height: 120px;
   padding: 22px 26px;
   border: 1px solid var(--all-line);
-  border-radius: 16px;
+  border-radius: var(--corner-radius);
   background: var(--all-card);
   box-shadow: none;
   transition: transform 200ms ease, border-color 200ms ease;
@@ -282,7 +323,7 @@ main:has(.all-search-panel),
 
 .all-search-panel .all-overview .all-overview__education .result-card--aircad:hover {
   transform: translateY(-2px);
-  border-color: #c9b08e;
+  border-color: var(--accent-strong);
   box-shadow: none;
 }
 
@@ -318,9 +359,9 @@ main:has(.all-search-panel),
 
 .all-search-panel .all-overview .all-overview__education .result-card .result-title {
   color: var(--all-ink);
-  font-family: inherit;
+  font-family: var(--font-display);
   font-size: clamp(16px, 1.4vw, 21px);
-  font-weight: 600;
+  font-weight: 400;
   line-height: 1.35;
   letter-spacing: -0.03em;
   overflow-wrap: normal;
@@ -359,7 +400,7 @@ main:has(.all-search-panel),
   height: 42px;
   margin: 0 0 0 4px;
   border: 0;
-  border-radius: 50%;
+  border-radius: var(--corner-radius);
   background: var(--all-soft);
   color: var(--all-accent);
   box-shadow: none;
@@ -368,19 +409,6 @@ main:has(.all-search-panel),
 .all-overview__education .result-card > span:last-child svg {
   width: 19px;
   height: 19px;
-}
-
-/* The global theme switch lives in Contact; keep the All view in the same mode. */
-html[data-theme="dark"] .search-panel.all-search-panel {
-  --all-surface: #0b1220;
-  --all-card: #111c2c;
-  --all-ink: #e8edf5;
-  --all-muted: #a4b1c3;
-  --all-accent: #9fc7ff;
-  --all-line: #2a3748;
-  --all-soft: #1c2b40;
-  background: var(--all-surface);
-  box-shadow: none;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -496,7 +524,7 @@ html[data-theme="dark"] .search-panel.all-search-panel {
 
   .all-project__preview {
     aspect-ratio: 1.85;
-    border-radius: 16px;
+    border-radius: var(--corner-radius);
   }
 
   .all-project__details {
@@ -558,47 +586,6 @@ html[data-theme="dark"] .search-panel.all-search-panel {
   .all-project__link:hover svg {
     transform: none;
   }
-}
-
-/* Legacy result styles use !important in dark mode. Keep these overrides
-   equally explicit and limited to the redesigned All view. */
-html[data-theme="dark"] .all-search-panel .result-card--aircad,
-html[data-theme="dark"] .all-search-panel .result-card--aircad:hover {
-  border-color: var(--all-line) !important;
-  background: var(--all-card) !important;
-  box-shadow: none !important;
-}
-
-html[data-theme="dark"] .all-search-panel .result-card--aircad:hover {
-  border-color: var(--all-accent) !important;
-}
-
-html[data-theme="dark"] .all-search-panel .result-card--aircad .result-title {
-  color: var(--all-ink) !important;
-}
-
-html[data-theme="dark"] .all-search-panel .result-card--aircad .result-card-sponsored {
-  color: var(--all-muted) !important;
-  background: transparent !important;
-  box-shadow: none !important;
-}
-
-html[data-theme="dark"] .all-search-panel .result-card--aircad .result-card-url {
-  color: var(--all-accent) !important;
-}
-
-html[data-theme="dark"] .all-search-panel .result-card--aircad:is(:hover, :focus-visible) .result-card-url {
-  color: var(--all-ink) !important;
-}
-
-html[data-theme="dark"] .all-search-panel .result-card--aircad .result-card-description {
-  color: var(--all-muted) !important;
-}
-
-html[data-theme="dark"] .all-search-panel .result-card--aircad > span:last-child {
-  color: var(--all-accent) !important;
-  background: var(--all-soft) !important;
-  box-shadow: none !important;
 }
 
 /* Fill the viewport when content fits and let the page grow on short screens. */

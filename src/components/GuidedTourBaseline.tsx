@@ -6,6 +6,7 @@ import { TourDemo, type TourDemoSource } from "./TourDemo";
 import { TourTypedText, type TourTextRun } from "./TourTypedText";
 import { useStepTimer } from "../hooks/useStepTimer";
 import { TOUR_CHARACTERS_PER_SECOND, useTourTypewriter } from "../hooks/useTourTypewriter";
+import { KEYBOARD_DEMO_SRC } from "../tour-config";
 import "../guided-tour.css";
 
 export const TOUR_STOPS = [
@@ -15,13 +16,6 @@ export const TOUR_STOPS = [
     title: "Ray Xu",
     durationSeconds: 3,
     readingPauseMs: 600,
-  },
-  {
-    id: "positioning",
-    filter: "All",
-    title: "What I build",
-    durationSeconds: 4,
-    readingPauseMs: 700,
   },
   {
     id: "keyboard",
@@ -215,7 +209,7 @@ export function GuidedTour({ stopIndex, paused, onPauseChange, onNavigate, onExi
 
     // Mount, download, and seek the viewport player during the explanation.
     const video = target?.querySelector<HTMLVideoElement>("video");
-    const src = video?.currentSrc || video?.querySelector("source")?.src;
+    const src = stop.id === "keyboard" ? KEYBOARD_DEMO_SRC : video?.currentSrc || video?.querySelector("source")?.src;
     if (video && src && typeof stop.videoStart === "number") {
       video.pause();
       setDemo({ stopId: stop.id, src, poster: video.poster, title: stop.videoTitle ?? stop.title, start: stop.videoStart, end: stop.videoEnd });

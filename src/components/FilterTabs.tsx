@@ -46,10 +46,10 @@ export function FilterTabs({
             return (
               <button
                 key={filter}
-                className={`filter-tab relative pb-[14px] text-[15px] font-normal leading-none transition-colors duration-200 after:absolute after:bottom-0 after:left-1/2 after:h-[3px] after:w-8 after:-translate-x-1/2 after:rounded-full after:bg-[#b45f3f] after:transition-transform after:duration-200 hover:text-[#8f422b] focus-visible:rounded-sm focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-[#b45f3f]/15 motion-reduce:transition-none motion-reduce:after:transition-none sm:text-base ${
+                className={`filter-tab relative pb-[14px] text-[15px] font-normal leading-none transition-colors duration-200 after:absolute after:bottom-0 after:left-1/2 after:h-[3px] after:w-8 after:-translate-x-1/2 after:rounded-[var(--corner-radius)] after:bg-[var(--accent)] after:transition-transform after:duration-200 hover:text-[color:var(--accent-strong)] motion-reduce:transition-none motion-reduce:after:transition-none sm:text-base ${
                   isActive
-                    ? "text-[#8f422b] after:scale-x-100"
-                    : "text-[#596174] after:scale-x-0"
+                    ? "text-[color:var(--accent-strong)] after:scale-x-100"
+                    : "text-[color:var(--text-secondary)] after:scale-x-0"
                 } ${filter === "All" ? "lg:mr-3" : ""}`}
                 type="button"
                 role="tab"
@@ -64,7 +64,7 @@ export function FilterTabs({
         </div>
       </div>
 
-      <p className="filter-result-count mt-4 px-1 text-[15px] font-normal text-[#62697a] sm:px-2 lg:absolute lg:mt-[-29px] lg:right-[62px] lg:px-0 lg:text-base">
+      <p className="filter-result-count mt-4 px-1 text-[15px] font-normal text-[color:var(--muted)] sm:px-2 lg:absolute lg:mt-[-29px] lg:right-[62px] lg:px-0 lg:text-base">
         {resultCount}
       </p>
     </div>

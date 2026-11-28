@@ -35,6 +35,15 @@ interface OrbitDefinition {
 const ORBIT_PHASE_STEP = (Math.PI * 2) / 5;
 const FORMSPREE_ENDPOINT = "https://formspree.io/f/meajjnqy";
 const DEFAULT_CONTACT_MESSAGE = "Hi Ray, I'd love to connect and learn more about your work.";
+const CONTACT_NAME_STORAGE_KEY = "rayxu-contact-name";
+
+function readSavedContactName() {
+  try {
+    return localStorage.getItem(CONTACT_NAME_STORAGE_KEY) ?? "";
+  } catch {
+    return "";
+  }
+}
 
 const ORBITS: readonly OrbitDefinition[] = [
   {
@@ -594,6 +603,8 @@ const getRocketDecelerationDuration = (distance: number) =>
   1000;
 
 const submitContactMessage = async (payload: ContactSubmissionPayload) => {
+  if (import.meta.env.DEV) return;
+
   const formData = new FormData();
   formData.set("name", payload.name);
   formData.set("email", payload.email);
@@ -714,6 +725,7 @@ export function ContactSection({
     ((payload: ContactSubmissionPayload) => Promise<void>) | null
   >(null);
   const cancelRocketFlightRef = useRef<(() => void) | null>(null);
+  const [savedName, setSavedName] = useState(readSavedContactName);
   const [errors, setErrors] = useState<ContactErrors>({});
   const [announcement, setAnnouncement] = useState(
     "Complete the form to send a message.",
@@ -3828,8 +3840,14 @@ export function ContactSection({
         startFlight(payload),
         submitContactMessage(payload),
       ]);
+      try {
+        localStorage.setItem(CONTACT_NAME_STORAGE_KEY, name);
+      } catch { /* Contact submissions also work without storage. */ }
+      setSavedName(name);
       form.reset();
-      setAnnouncement("Message sent. Thanks — I’ll get back to you soon.");
+      setAnnouncement(import.meta.env.DEV
+        ? "Message previewed locally."
+        : "Message sent. Thanks — I’ll get back to you soon.");
     } catch {
       cancelRocketFlightRef.current?.();
       setAnnouncement(
@@ -3891,11 +3909,14 @@ export function ContactSection({
             <p id="contact-form-note">Send a message to launch the rocket!</p>
           </aside>
 
-          <label>
-            <span className="sr-only">Your name</span>
+          <div className="contact-form__field">
+            <label className="sr-only" htmlFor="contact-name">Your name</label>
             <input
               aria-describedby={errors.name ? "contact-name-error" : undefined}
               aria-invalid={Boolean(errors.name)}
+              autoComplete="name"
+              defaultValue={savedName}
+              id="contact-name"
               name="name"
               onInput={clearFieldError}
               placeholder="Your name"
@@ -3906,13 +3927,15 @@ export function ContactSection({
                 {errors.name}
               </small>
             ) : null}
-          </label>
+          </div>
 
-          <label>
-            <span className="sr-only">Your email</span>
+          <div className="contact-form__field">
+            <label className="sr-only" htmlFor="contact-email">Your email</label>
             <input
               aria-describedby={errors.email ? "contact-email-error" : undefined}
               aria-invalid={Boolean(errors.email)}
+              autoComplete="email"
+              id="contact-email"
               inputMode="email"
               name="email"
               onInput={clearFieldError}
@@ -3924,14 +3947,15 @@ export function ContactSection({
                 {errors.email}
               </small>
             ) : null}
-          </label>
+          </div>
 
-          <label>
-            <span className="sr-only">Your message</span>
+          <div className="contact-form__field">
+            <label className="sr-only" htmlFor="contact-message">Your message</label>
             <textarea
               aria-describedby={errors.message ? "contact-message-error" : undefined}
               aria-invalid={Boolean(errors.message)}
               defaultValue={DEFAULT_CONTACT_MESSAGE}
+              id="contact-message"
               name="message"
               onInput={clearFieldError}
               placeholder="Your message"
@@ -3942,7 +3966,7 @@ export function ContactSection({
                 {errors.message}
               </small>
             ) : null}
-          </label>
+          </div>
 
           <div className="contact-form__rocket-launch">
             <button

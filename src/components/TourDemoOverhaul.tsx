@@ -89,27 +89,32 @@ export function TourDemo({ source, active, paused, hidden, reducedMotion, stageR
     progressAnimationRef.current?.pause();
   };
 
-  /** Fit the real video inside its player; FLIP the fitted image onto its card. */
+  /** Measure the visible video and animate it to or from the project card. */
   const expansion = () => {
     const stage = stageRef.current;
     const video = videoRef.current;
     if (!stage || !video) return [{ opacity: 0 }, { opacity: 1 }];
     const bounds = stage.getBoundingClientRect();
     const player = video.getBoundingClientRect();
+    const coversPlayer = getComputedStyle(video).objectFit === "cover";
     const aspect = video.videoWidth / video.videoHeight || 2940 / 1524;
-    const width = Math.min(player.width, player.height * aspect);
-    const height = width / aspect;
+    const width = coversPlayer ? player.width : Math.min(player.width, player.height * aspect);
+    const height = coversPlayer ? player.height : width / aspect;
     const left = player.left - bounds.left + (player.width - width) / 2;
     const top = player.top - bounds.top + (player.height - height) / 2;
     if (posterRef.current) Object.assign(posterRef.current.style, { left: `${left}px`, top: `${top}px`, width: `${width}px`, height: `${height}px` });
     if (progressRef.current) Object.assign(progressRef.current.style, { left: `${left}px`, top: `${top + height - 2}px`, width: `${width}px` });
     const originElement = source.origin?.isConnected ? source.origin : document.querySelector<HTMLElement>(`[data-tour-target="${source.stopId}"] .projects-feature__media`);
     const origin = originElement?.getBoundingClientRect();
-    if (!origin || !width || !origin.width || reducedMotion) return [{ opacity: 0 }, { opacity: 1 }];
-    const scale = origin.width / width;
+    if (!origin || !width || !height || !origin.width || !origin.height || reducedMotion) return [{ opacity: 0 }, { opacity: 1 }];
+    const scale = coversPlayer ? Math.max(origin.width / width, origin.height / height) : origin.width / width;
+    const cropWidth = coversPlayer ? origin.width / scale : width;
+    const cropHeight = coversPlayer ? origin.height / scale : height;
+    const cropLeft = left + (width - cropWidth) / 2;
+    const cropTop = top + height - cropHeight;
     return [
-      { transform: `translate(${origin.left - bounds.left - left * scale}px, ${origin.top - bounds.top - top * scale}px) scale(${scale})`,
-        clipPath: `inset(${top}px ${Math.max(0, bounds.width - left - width)}px ${Math.max(0, bounds.height - top - height)}px ${left}px round ${12 / scale}px)` },
+      { transform: `translate(${origin.left - bounds.left - cropLeft * scale}px, ${origin.top - bounds.top - cropTop * scale}px) scale(${scale})`,
+        clipPath: `inset(${cropTop}px ${Math.max(0, bounds.width - cropLeft - cropWidth)}px ${Math.max(0, bounds.height - cropTop - cropHeight)}px ${cropLeft}px round ${12 / scale}px)` },
       { transform: "none", clipPath: "inset(0px round 0px)" },
     ];
   };
@@ -266,7 +271,7 @@ export function TourDemo({ source, active, paused, hidden, reducedMotion, stageR
   const hasCaption = !standalone && source.stopId === "keyboard";
   return (
     <div className={`guided-tour-video${active ? "" : " guided-tour-video--preparing"}${hasCaption ? " guided-tour-video--captioned" : ""}${standalone ? " guided-tour-video--standalone" : ""}`}
-      data-tour-video data-poster-hidden={posterHidden} data-tour-video-active={active} data-demo-phase={phase} data-fullscreen-mode="viewport"
+      data-tour-video data-video-project={source.stopId} data-poster-hidden={posterHidden} data-tour-video-active={active} data-demo-phase={phase} data-fullscreen-mode="viewport"
       aria-hidden={!active} inert={!active || hidden} role="region" aria-label={`${source.title} ${standalone ? "demo" : "tour demo"}`} ref={stageRef}>
       <video ref={videoRef} className="guided-tour-video__player" src={source.src} poster={source.poster}
         aria-label={`${source.title} ${standalone ? "video" : "tour video"}`} controls={controlsEnabled} muted={muted} playsInline preload="auto"

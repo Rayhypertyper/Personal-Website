@@ -1,87 +1,76 @@
-import { ArrowUpRight, Check, RotateCcw } from "lucide-react";
-import { AISummary } from "./AISummary";
-import { SearchResultCard } from "./SearchResultCard";
-import { TourCTA } from "./TourCTA";
+import { ArrowDown, ArrowUpRight, Play } from "lucide-react";
+import { VIEW_HREFS, type OnViewLink } from "../portfolio-navigation";
+import { ProjectDemoLoop } from "./ProjectDemoLoop";
 import { TourPageText } from "./TourPageText";
 
 interface AllOverviewProps {
-  onProjectsClick: () => void;
+  onViewLink: OnViewLink;
   onTourStart: () => void;
-  onTourCtaVisibilityChange: (visible: boolean) => void;
   tourCompleted: boolean;
 }
 
-export function AllOverview({ onProjectsClick, onTourStart, onTourCtaVisibilityChange, tourCompleted }: AllOverviewProps) {
-  const openProjects = () => {
-    onProjectsClick();
-    document
-      .querySelector<HTMLButtonElement>('[data-filter-tab="projects"]')
-      ?.focus({ preventScroll: true });
-  };
-
+export function AllOverview({ onViewLink, onTourStart, tourCompleted }: AllOverviewProps) {
   return (
-    <div className="all-overview">
-      {!tourCompleted ? <TourCTA onStart={onTourStart} onVisibilityChange={onTourCtaVisibilityChange} /> : null}
-      <div className="all-overview__main">
-        <div className="all-overview__introduction">
-          <div data-tour-target="identity" data-tour-focus-block="identity">
-            <h1 className="all-overview__name">Ray Xu</h1>
-            <p className="all-overview__subtitle"><TourPageText>Computer Science @ University of Waterloo</TourPageText></p>
-            <p className="all-overview__availability">Seeking 2027 summer internships</p>
-          </div>
-          <AISummary />
-          {tourCompleted ? (
-            <div className="all-overview__actions">
-              <div className="all-overview__tour-completed">
-                <span><Check size={16} aria-hidden="true" /> Tour completed</span>
-                <button className="all-overview__tour" type="button" data-tour-entry onClick={onTourStart} aria-label="Replay the quick tour">
-                  <RotateCcw size={14} aria-hidden="true" /> Replay
-                </button>
-              </div>
-            </div>
-          ) : null}
+    <section className="landing-hero" aria-labelledby="hero-title">
+      <div className="portfolio-width landing-hero__inner">
+        <div className="landing-hero__announcement">
+          <p>Looking for <strong>Summer 2027 internships</strong> #OpenToWork</p>
+          <a href={VIEW_HREFS.Contact} onClick={(event) => onViewLink(event, "Contact", "contact-name")}>
+            Get in Touch<ArrowUpRight size={14} strokeWidth={1.5} aria-hidden="true" />
+          </a>
         </div>
 
-        <article className="all-project" aria-labelledby="all-project-title">
-          <div className="all-project__heading">
-            <span>Featured project</span>
-            <span>Computer Vision</span>
+        <div className="landing-hero__display">
+          <div className="landing-hero__copy">
+            <div data-tour-target="identity" data-tour-focus-block="identity">
+              <h1 id="hero-title" translate="no">Ray Xu</h1>
+              <p className="landing-hero__lead">
+                <TourPageText>Computer Science @ University of Waterloo</TourPageText>
+              </p>
+              <div className="landing-hero__skills">
+                <p className="m-0">I build:</p>
+                <ul className="m-0 list-disc ps-5">
+                  <li>Backends</li>
+                  <li>Computer Vision</li>
+                  <li>Machine Learning</li>
+                </ul>
+              </div>
+            </div>
+            <div className="landing-hero__actions">
+              <a className="landing-button landing-button--primary" href={VIEW_HREFS.Projects}
+                onClick={(event) => onViewLink(event, "Projects")}>
+                View My Work<ArrowDown size={14} strokeWidth={1.5} aria-hidden="true" />
+              </a>
+              <button className="landing-button landing-button--quiet" type="button" data-tour-entry data-tour-cta="hero"
+                aria-label={tourCompleted ? "Replay the quick tour" : undefined} onClick={onTourStart}>
+                Quick Tour<Play size={11} fill="currentColor" aria-hidden="true" />
+              </button>
+            </div>
           </div>
-          <button
-            className="all-project__preview"
-            type="button"
-            onClick={openProjects}
-            aria-label="Explore the Invisiboard project"
-          >
-            <img
-              src="/invisible-keyboard-demo-poster.jpg"
-              alt="Webcam demo tracking hand movements over a virtual keyboard"
-              width="1280"
-              height="664"
-              fetchPriority="high"
-            />
-          </button>
-          <div className="all-project__details">
-            <h2 id="all-project-title">Invisiboard</h2>
-            <p>
-              An end-to-end machine learning system that <strong>detects and recognizes
-              keystrokes using a webcam</strong>
-            </p>
-            <button
-              className="all-project__link"
-              type="button"
-              onClick={openProjects}
-            >
-              {tourCompleted ? "Keep exploring" : "Explore project"}
-              <ArrowUpRight size={18} strokeWidth={1.7} aria-hidden="true" />
-            </button>
-          </div>
-        </article>
-      </div>
 
-      <div className="all-overview__education">
-        <SearchResultCard compact sponsored variant="aircad" />
+          <figure className="landing-hero__figure">
+            <p className="landing-hero__recognition">Hack the North 2026 Semifinalist</p>
+            <div className="landing-hero__art">
+              <div className="landing-hero__crop" aria-hidden="true"><i /><i /><i /><i /></div>
+              <ProjectDemoLoop
+                className="landing-hero__image"
+                title="AirCAD"
+                src="/aircad-preview.mp4"
+                poster="/aircad-demo-poster.jpg"
+                width={1280}
+                height={720}
+                suspended={false}
+              />
+            </div>
+            <figcaption>
+              <a href="/aircad/" translate="no">
+                AirCAD<ArrowUpRight size={14} strokeWidth={1.5} aria-hidden="true" />
+              </a>
+              <span>CAD with gestures and a pen</span>
+            </figcaption>
+          </figure>
+        </div>
       </div>
-    </div>
+    </section>
   );
 }

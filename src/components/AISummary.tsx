@@ -5,9 +5,9 @@ import { TOUR_READING_CHARACTERS_PER_SECOND } from "../tour-config";
 import "../vision-phrase.css";
 
 const WEBCAM_TARGETS = [
-  { name: "search", selector: ".halo-search-input__icon", across: 0.5 },
-  { name: "project", selector: ".all-project__preview", across: 0.8 },
-  { name: "result", selector: ".all-overview__education .result-card > span:first-child", across: 0.5 },
+  { name: "search", selector: ".portfolio-header__mark", across: 0.5 },
+  { name: "project", selector: ".landing-hero__art", across: 0.8 },
+  { name: "result", selector: ".landing-details__featured .result-card > span:first-child", across: 0.5 },
 ] as const;
 
 function aimAtPageTargets(phrase: HTMLElement) {
@@ -46,7 +46,7 @@ export function AISummary() {
     });
     observer.observe(phrase);
     const resize = new ResizeObserver(measure);
-    resize.observe(phrase.closest(".all-overview") ?? phrase);
+    resize.observe(phrase.closest(".landing-details") ?? phrase);
     resize.observe(phrase);
     document.addEventListener("visibilitychange", updateVisibility);
     return () => {

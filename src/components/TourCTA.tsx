@@ -15,10 +15,9 @@ type ShadeState = "on" | keyof typeof SHADE_EXIT_MS;
 
 interface TourCTAProps {
   onStart: () => void;
-  onVisibilityChange?: (visible: boolean) => void;
 }
 
-export function TourCTA({ onStart, onVisibilityChange }: TourCTAProps) {
+export function TourCTA({ onStart }: TourCTAProps) {
   const rootRef = useRef<HTMLElement>(null);
   const [shade, setShade] = useState<ShadeState | null>(null);
 
@@ -45,21 +44,6 @@ export function TourCTA({ onStart, onVisibilityChange }: TourCTAProps) {
     const timer = window.setTimeout(() => setShade(null), SHADE_EXIT_MS[shade]);
     return () => window.clearTimeout(timer);
   }, [shade]);
-
-  useEffect(() => {
-    const root = rootRef.current;
-    if (!root || !onVisibilityChange) return;
-    if (typeof IntersectionObserver === "undefined") {
-      onVisibilityChange(true);
-      return () => onVisibilityChange(false);
-    }
-    const observer = new IntersectionObserver(([entry]) => onVisibilityChange(entry.isIntersecting), { threshold: 0 });
-    observer.observe(root);
-    return () => {
-      observer.disconnect();
-      onVisibilityChange(false);
-    };
-  }, [onVisibilityChange]);
 
   const start = () => {
     setShade(null);

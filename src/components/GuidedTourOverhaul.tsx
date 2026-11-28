@@ -8,7 +8,7 @@ import { useStepTimer } from "../hooks/useStepTimer";
 import { buildTypingSchedule, TOUR_CHARACTERS_PER_SECOND, useTourTypewriter } from "../hooks/useTourTypewriterOverhaul";
 import { TourSpotlight, type SpotlightRect, type PlanetSpotlight, type PlanetFinaleClock } from "./TourSpotlight";
 import { TourProgress } from "./TourProgress";
-import { AIRCAD_DEMO, TOUR_PLANET_FINALE_ENABLED } from "../tour-config";
+import { AIRCAD_DEMO, KEYBOARD_DEMO_SRC, TOUR_PLANET_FINALE_ENABLED } from "../tour-config";
 import type { TourCount } from "./TourPageText";
 import "../guided-tour-overhaul.css";
 
@@ -26,19 +26,10 @@ export const TOUR_STOPS = [
     readingPauseMs: 360,
   },
   {
-    id: "positioning",
-    estimatedMs: 3300,
-    filter: "All",
-    title: "What I build",
-    durationSeconds: 4,
-    readingPauseMs: 700,
-  },
-  {
     id: "keyboard",
     estimatedMs: 15800,
     filter: "Projects",
     title: "Invisiboard",
-    query: "projects",
     videoStart: 50,
     videoEnd: 57,
     durationSeconds: 1.5,
@@ -60,7 +51,6 @@ export const TOUR_STOPS = [
     estimatedMs: 4700,
     filter: "Experience",
     title: "Nokia",
-    query: "experience",
     durationSeconds: 5,
     readingPauseMs: 900,
   },
@@ -70,7 +60,6 @@ export const TOUR_STOPS = [
     estimatedMs: 3100,
     filter: "Contact",
     title: "Want to talk?",
-    query: "contact",
     blockOrder: ["contact-intro", "contact-planet-linkedin", "contact-planet-schedule"],
     durationSeconds: 1.2,
     readingPauseMs: 900,
@@ -86,7 +75,6 @@ export const TOUR_STOPS = [
   durationSeconds: number;
   readingPauseMs: number;
   blockOrder?: string[];
-  query?: string;
 }>;
 
 interface GuidedTourProps {
@@ -96,7 +84,6 @@ interface GuidedTourProps {
   onNavigate: (index: number) => void;
   onExit: (restoreFocus?: boolean) => void;
   onComplete: (restoreFocus?: boolean) => void;
-  onSearchPreview: (state: { query: string; searching: boolean } | null) => void;
 }
 
 interface PageTextTarget {
@@ -155,7 +142,7 @@ function getScrollContainer(target: Element): HTMLElement | null {
   return null;
 }
 
-export function GuidedTour({ stopIndex, paused, onPauseChange, onNavigate, onExit, onComplete, onSearchPreview }: GuidedTourProps) {
+export function GuidedTour({ stopIndex, paused, onPauseChange, onNavigate, onExit, onComplete }: GuidedTourProps) {
   const stop = TOUR_STOPS[stopIndex];
   const progressClock = useRef({ stopId: "", elapsed: 0, countdownElapsed: 0 });
   const planetFinaleClock = useRef<PlanetFinaleClock>({ elapsedMs: 0, endMs: 0 });
@@ -178,9 +165,6 @@ export function GuidedTour({ stopIndex, paused, onPauseChange, onNavigate, onExi
   const [demo, setDemo] = useState<TourDemoSource | null>(null);
   const [demoActive, setDemoActive] = useState(false);
   const [demoEntered, setDemoEntered] = useState(false);
-  const handoffSerial = useRef(0);
-  const [arriving, setArriving] = useState(false);
-  const [handoff, setHandoff] = useState<{ toIndex: number; serial: number; phase: "typing" | "searching" | "leaving" } | null>(null);
   const [ending, setEnding] = useState<"planets" | "toast" | "leaving" | null>(null);
   const planetFinale = ending === "planets";
   const lightsUp = Boolean(ending && !planetFinale);
@@ -192,7 +176,7 @@ export function GuidedTour({ stopIndex, paused, onPauseChange, onNavigate, onExi
   const textTargets = pageText.stopId === stop.id ? pageText.targets : [];
   const textReady = textTargets.length > 0;
   const schedule = useMemo(() => buildTypingSchedule(textTargets, stop.id), [pageText, stop.id]);
-  const typing = useTourTypewriter(stop.id, schedule, textReady && spotlight?.stopId === stop.id && !paused && !hidden && !isVideoPhase && !handoff && !ending);
+  const typing = useTourTypewriter(stop.id, schedule, textReady && spotlight?.stopId === stop.id && !paused && !hidden && !isVideoPhase && !ending);
   // Hold the finished contact heading before moving the spotlight to the planets.
   const activeText = textTargets.find((item) => typing.characters < item.offset + item.length
     || typing.elapsed < (schedule.times[item.offset + item.length - 1] ?? 0) + item.holdMs
@@ -213,22 +197,11 @@ export function GuidedTour({ stopIndex, paused, onPauseChange, onNavigate, onExi
     }
   };
 
-  const cancelHandoff = () => {
-    setHandoff(null);
-    setArriving(false);
-    onSearchPreview(null);
-    delete document.documentElement.dataset.tourHandoff;
+  const navigate = (index: number) => {
+    if (TOUR_STOPS[index]) transition(() => onNavigate(index));
   };
-  const navigate = (index: number, withHandoff = false) => {
-    const next = TOUR_STOPS[index];
-    if (!next || transitioningRef.current) return;
-    cancelHandoff();
-    if (withHandoff && index > stopIndex && next.filter !== stop.filter && "query" in next && !typing.reducedMotion) {
-      setHandoff({ toIndex: index, serial: ++handoffSerial.current, phase: "typing" });
-    } else transition(() => onNavigate(index));
-  };
-  const exit = (restoreFocus = true) => { cancelHandoff(); transition(() => onExit(restoreFocus)); };
-  const complete = (restoreFocus = true) => { cancelHandoff(); transition(() => onComplete(restoreFocus)); };
+  const exit = (restoreFocus = true) => transition(() => onExit(restoreFocus));
+  const complete = (restoreFocus = true) => transition(() => onComplete(restoreFocus));
   const finishEnding = () => {
     if (transitioningRef.current) return;
     performance.mark("tour:finished");
@@ -240,8 +213,7 @@ export function GuidedTour({ stopIndex, paused, onPauseChange, onNavigate, onExi
     if (!TOUR_PLANET_FINALE_ENABLED || typing.reducedMotion) finishEnding();
     else setEnding("planets");
   };
-  const advance = () => isLastStop ? complete() : navigate(stopIndex + 1, !handoff);
-  const advanceImmediately = () => isLastStop ? complete() : navigate(stopIndex + 1);
+  const advance = () => isLastStop ? complete() : navigate(stopIndex + 1);
 
   const startDemo = () => {
     if (transitioningRef.current) return;
@@ -256,35 +228,8 @@ export function GuidedTour({ stopIndex, paused, onPauseChange, onNavigate, onExi
   };
 
   useStepTimer(`${stop.id}:typed`, typing.reducedMotion ? stop.durationSeconds * 1000 : isLastStop ? 0 : stop.readingPauseMs,
-    textReady && typing.complete && Boolean(rect) && !paused && !hidden && !isVideoPhase && !ending && !handoff,
+    textReady && typing.complete && Boolean(rect) && !paused && !hidden && !isVideoPhase && !ending,
     () => typeof stop.videoStart === "number" ? startDemo() : isLastStop ? beginEnding() : advance());
-
-  const handoffStop = handoff ? TOUR_STOPS[handoff.toIndex] : null;
-  const handoffQuery = handoffStop && "query" in handoffStop ? (handoffStop.query ?? "") : "";
-  const handoffSchedule = useMemo(() => buildTypingSchedule([{ text: handoffQuery, cps: 45, leadMs: 0 }], `search:${handoffQuery}`), [handoffQuery]);
-  const handoffTyping = useTourTypewriter(`handoff:${handoff?.serial ?? "idle"}`, handoffSchedule, handoff?.phase === "typing" && !paused && !hidden);
-  useEffect(() => {
-    if (handoff?.phase === "typing" && handoffTyping.complete) setHandoff({ ...handoff, phase: "searching" });
-  }, [handoff, handoffTyping.complete]);
-  useEffect(() => {
-    onSearchPreview(handoff ? { query: `Ray Xu ${handoffQuery.slice(0, handoffTyping.characters)}`, searching: handoff.phase !== "typing" } : null);
-  }, [handoff, handoffQuery, handoffTyping.characters, onSearchPreview]);
-  useLayoutEffect(() => {
-    if (handoff?.phase === "leaving") document.documentElement.dataset.tourHandoff = "leaving";
-    else if (arriving) document.documentElement.dataset.tourHandoff = "arriving";
-    else delete document.documentElement.dataset.tourHandoff;
-  }, [handoff?.phase, arriving]);
-  useStepTimer(`handoff:${handoff?.serial}:searching`, 320, handoff?.phase === "searching" && !paused && !hidden,
-    () => { if (handoff) setHandoff({ ...handoff, phase: "leaving" }); });
-  useStepTimer(`handoff:${handoff?.serial}:leaving`, 140, handoff?.phase === "leaving" && !paused && !hidden, () => {
-    if (!handoff) return;
-    const index = handoff.toIndex;
-    setHandoff(null);
-    setArriving(true);
-    transition(() => onNavigate(index));
-  });
-  useStepTimer(`arriving:${stop.id}`, 320, arriving && !paused && !hidden, () => setArriving(false));
-  useEffect(() => () => { onSearchPreview(null); delete document.documentElement.dataset.tourHandoff; }, [onSearchPreview]);
 
   useEffect(() => {
     if (planetFinale && typing.reducedMotion) finishEnding();
@@ -304,13 +249,12 @@ export function GuidedTour({ stopIndex, paused, onPauseChange, onNavigate, onExi
     setDemoEntered(false);
     setEnding(null);
     planetFinaleClock.current = { elapsedMs: 0, endMs: 0 };
-    setHandoff(null);
     performance.mark(`tour:stop:${stop.id}`);
     const target = document.querySelector<HTMLElement>(`[data-tour-target="${stop.id}"]`);
 
     // Mount, download, and seek the viewport player during the explanation.
     const video = target?.querySelector<HTMLVideoElement>("video");
-    const src = video?.currentSrc || video?.querySelector("source")?.src;
+    const src = stop.id === "keyboard" ? KEYBOARD_DEMO_SRC : video?.currentSrc || video?.querySelector("source")?.src;
     if (video && src && typeof stop.videoStart === "number") {
       video.pause();
       setDemo({ stopId: stop.id, src, poster: video.poster, title: stop.videoTitle ?? stop.title, start: stop.videoStart, end: stop.videoEnd, origin: target?.querySelector<HTMLElement>(".projects-feature__media") ?? undefined });
@@ -520,7 +464,7 @@ export function GuidedTour({ stopIndex, paused, onPauseChange, onNavigate, onExi
       if (event.target instanceof Element && event.target.closest("input, textarea, select, video, [contenteditable='true']")) return;
       if (event.key === "ArrowRight") {
         event.preventDefault();
-        advanceImmediately();
+        advance();
       } else if (event.key === "ArrowLeft") {
         event.preventDefault();
         if (stopIndex > 0) navigate(stopIndex - 1);
@@ -539,7 +483,7 @@ export function GuidedTour({ stopIndex, paused, onPauseChange, onNavigate, onExi
       document.removeEventListener("click", onPageClick, true);
       document.removeEventListener("keydown", onKeyDown);
     };
-  }, [stopIndex, isLastStop, isVideoPhase, paused, lightsUp, handoff, onNavigate, onExit, onComplete]);
+  }, [stopIndex, isLastStop, isVideoPhase, paused, lightsUp, onNavigate, onExit, onComplete]);
 
   const progressStops = useMemo(() => typing.reducedMotion ? TOUR_STOPS.map((item) => ({ ...item,
     estimatedMs: item.durationSeconds * 1000 + (typeof item.videoStart === "number" ? (item.videoEnd - item.videoStart) * 1000 + 120 : 0),
@@ -553,7 +497,7 @@ export function GuidedTour({ stopIndex, paused, onPauseChange, onNavigate, onExi
     <aside className={`guided-tour${isVideoVisible ? " guided-tour--video" : ""}`} aria-label="Guided portfolio tour" inert={lightsUp} ref={panelRef} tabIndex={-1}>
       <div className="guided-tour__progress-row">
         <TourProgress clock={progressClock} stops={progressStops} stopIndex={stopIndex} frozen={paused || hidden || countdownComplete} complete={countdownComplete} reducedMotion={typing.reducedMotion}
-          onNavigate={(index) => { if (index !== stopIndex || handoff) navigate(index); }} />
+          onNavigate={(index) => { if (index !== stopIndex) navigate(index); }} />
         <button className="guided-tour__skip" type="button" onClick={() => exit()} aria-label="Skip tour">
           Skip <X size={14} aria-hidden="true" />
         </button>
@@ -572,18 +516,18 @@ export function GuidedTour({ stopIndex, paused, onPauseChange, onNavigate, onExi
             void demoStageRef.current?.requestFullscreen?.().catch(() => {});
           }}><Maximize size={16} aria-hidden="true" /></button> : null}
         </div>
-        <button className="guided-tour__next" type="button" onClick={advanceImmediately}>
+        <button className="guided-tour__next" type="button" onClick={advance}>
           {isLastStop ? <>Finish <Check size={16} aria-hidden="true" /></> : <>Next <ArrowRight size={16} aria-hidden="true" /></>}
         </button>
       </div>
-      <p className="guided-tour__hint">{paused ? "Tour paused. Explore freely, then Resume to continue." : handoff ? `Searching ${handoffQuery}…` : isVideoPhase ? "Demo plays muted. Esc exits the tour." : "Auto tour. Scroll or press Esc to explore."}</p>
+      <p className="guided-tour__hint">{paused ? "Tour paused. Explore freely, then Resume to continue." : isVideoPhase ? "Demo plays muted. Esc exits the tour." : "Auto tour. Scroll or press Esc to explore."}</p>
     </aside>
   );
 
   return createPortal(
     <>
       {rect && !paused && !hidden && (!isVideoPhase || !demoEntered) ? <TourSpotlight key={`shade:${stop.id}`} stopId={stop.id} blockId={activeBlock?.id}
-        rect={rect} maskId={maskId} reducedMotion={typing.reducedMotion} lifting={isVideoPhase} ending={lightsUp} planetFinale={planetFinale} leaving={Boolean(handoff)}
+        rect={rect} maskId={maskId} reducedMotion={typing.reducedMotion} lifting={isVideoPhase} ending={lightsUp} planetFinale={planetFinale}
         finaleClock={planetFinaleClock} onFinaleComplete={finishEnding}
         planets={spotlight?.planets ?? []} /> : null}
       {demo?.stopId === stop.id ? <TourDemo

@@ -33,15 +33,6 @@ export function ProjectsShowcase({ previewsSuspended }: { previewsSuspended: boo
     <section className="projects-showcase" aria-label="Featured projects">
       <article className="projects-feature projects-feature--keyboard" data-tour-target="keyboard">
         <div className="projects-feature__copy">
-          <div className="projects-feature__badge-row">
-            <span className="projects-rays projects-rays--left" aria-hidden="true">
-              <i /><i /><i />
-            </span>
-            <span className="projects-feature__badge"><span>★</span> FEATURED PROJECT</span>
-            <span className="projects-rays projects-rays--right" aria-hidden="true">
-              <i /><i /><i />
-            </span>
-          </div>
           <div className="projects-feature__title-row">
             <h2 data-tour-focus-block="keyboard-intro"><TourPageText>Invisiboard</TourPageText></h2>
             <Settings className="projects-feature__settings" size={48} strokeWidth={1.5} aria-hidden="true" />
@@ -173,7 +164,6 @@ export function ProjectsShowcase({ previewsSuspended }: { previewsSuspended: boo
             poster="/aircad-demo-poster.jpg"
             width={1280}
             height={720}
-            lazy
             suspended={previewsSuspended}
           />
         </div>

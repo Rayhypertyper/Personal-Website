@@ -1,11 +1,12 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { TourDemo, type TourDemoSource } from "./TourDemoOverhaul";
+import { KEYBOARD_DEMO_SRC } from "../tour-config";
 import "../keyboard-video-intro.css";
 
 const KEYBOARD_CLIP: TourDemoSource = {
   stopId: "keyboard",
-  src: "/invisible-keyboard-demo.mp4",
+  src: KEYBOARD_DEMO_SRC,
   poster: "/invisible-keyboard-intro-poster.jpg",
   title: "Invisiboard",
   start: 44,
@@ -37,9 +38,6 @@ export function KeyboardVideoIntro({ onComplete }: { onComplete: () => void }) {
     return () => {
       if (page) page.inert = false;
       delete document.documentElement.dataset.keyboardIntro;
-      requestAnimationFrame(() => {
-        document.querySelector<HTMLElement>('[data-filter-tab][aria-selected="true"]')?.focus({ preventScroll: true });
-      });
       document.removeEventListener("visibilitychange", onVisibilityChange);
       document.removeEventListener("keydown", onKeyDown);
       motion.removeEventListener("change", onMotionChange);

@@ -3,7 +3,7 @@ import { ArrowRight } from "lucide-react";
 import { TourPageText } from "./TourPageText";
 import { TOUR_READING_CHARACTERS_PER_SECOND } from "../tour-config";
 
-type ExperienceLogoKind = "auxilium" | "nokia" | "shad";
+type ExperienceLogoKind = "nokia" | "tirivelo";
 
 interface ExperienceEntry {
   id: string;
@@ -17,6 +17,16 @@ interface ExperienceEntry {
 
 const experienceEntries: readonly ExperienceEntry[] = [
   {
+    id: "tirivelo",
+    period: ["Fall 2026", "- Present"],
+    company: "TiriVelo",
+    role: "Software Engineering Intern",
+    description:
+      "Built an iOS prototype that streamed live dog-walk GPS updates to a web dashboard and displayed the completed route, distance, and duration. Verified background tracking on a locked iPhone over cellular.",
+    tags: ["React Native", "Expo", "Supabase", "Next.js", "MapLibre"],
+    logo: "tirivelo",
+  },
+  {
     id: "nokia",
     period: ["Summer", "2025"],
     company: "Nokia",
@@ -25,39 +35,22 @@ const experienceEntries: readonly ExperienceEntry[] = [
     tags: ["React", "TypeScript", "Redux", "Cypress"],
     logo: "nokia",
   },
-  {
-    id: "shad",
-    period: ["Summer", "2024"],
-    company: "SHAD",
-    role: "Fellow",
-    description: "Created and explored an ambitious project with a multidisciplinary team.",
-    tags: ["Python", "Design", "Innovation"],
-    logo: "shad",
-  },
-  {
-    id: "auxilium",
-    period: ["2023 — 2026"],
-    company: "Auxilium",
-    role: "Coding Circle Lead",
-    description:
-      "Led a coding circle for 30 students, teaching programming concepts and building an encouraging, collaborative learning environment.",
-    tags: ["Teaching", "Mentorship", "Communication"],
-    logo: "auxilium",
-  },
 ] as const;
 
 function ExperienceLogo({ kind }: { kind: ExperienceLogoKind }) {
-  if (kind === "nokia") {
-    return <img className="experience-logo experience-logo--nokia" src="/nokia-logo.png" alt="Nokia logo" />;
+  if (kind === "tirivelo") {
+    return (
+      <img
+        className="experience-logo experience-logo--tirivelo"
+        src="/tirivelo-logo.png"
+        width={1020}
+        height={672}
+        alt=""
+      />
+    );
   }
 
-  if (kind === "shad") {
-    return <img className="experience-logo experience-logo--shad" src="/shad-logo.png" alt="SHAD logo" />;
-  }
-
-  return (
-    <img className="experience-logo experience-logo--auxilium" src="/auxilium-logo.png" alt="Auxilium logo" />
-  );
+  return <img className="experience-logo experience-logo--nokia" src="/nokia-logo.png" alt="Nokia logo" />;
 }
 
 export function ExperienceTimeline() {
@@ -65,51 +58,24 @@ export function ExperienceTimeline() {
 
   useLayoutEffect(() => {
     const timeline = timelineRef.current;
-    const contactLabel = document.querySelector<HTMLElement>(
-      '[data-filter-label="contact"]',
-    );
-    const railNode = timeline?.querySelector<HTMLElement>(
-      ".experience-entry__node",
-    );
+    const firstEntry = timeline?.querySelector<HTMLElement>(".experience-entry");
 
-    if (!timeline || !contactLabel || !railNode) {
+    if (!timeline || !firstEntry) {
       return;
     }
 
-    const updateConnector = () => {
-      const timelineRect = timeline.getBoundingClientRect();
-      const contactRect = contactLabel.getBoundingClientRect();
-      const railRect = railNode.getBoundingClientRect();
-      const contactCenterX = contactRect.left + contactRect.width / 2;
-      const contactCenterY = contactRect.top + contactRect.height / 2;
-      const railCenterX = railRect.left + railRect.width / 2;
-      const endY = contactCenterY - timelineRect.top;
-
+    const updateRailStart = () => {
       timeline.style.setProperty(
-        "--experience-contact-connector-width",
-        `${Math.max(0, contactCenterX - railCenterX)}px`,
-      );
-      timeline.style.setProperty(
-        "--experience-contact-connector-end-y",
-        `${endY}px`,
-      );
-      timeline.style.setProperty(
-        "--experience-contact-connector-turn-y",
-        `${endY + 28}px`,
+        "--experience-rail-start",
+        `${firstEntry.offsetTop + firstEntry.offsetHeight / 2}px`,
       );
     };
 
-    updateConnector();
+    updateRailStart();
+    const resizeObserver = new ResizeObserver(updateRailStart);
+    resizeObserver.observe(firstEntry);
 
-    const resizeObserver = new ResizeObserver(updateConnector);
-    resizeObserver.observe(timeline);
-    resizeObserver.observe(contactLabel);
-    window.addEventListener("resize", updateConnector);
-
-    return () => {
-      resizeObserver.disconnect();
-      window.removeEventListener("resize", updateConnector);
-    };
+    return () => resizeObserver.disconnect();
   }, []);
 
   return (
@@ -118,11 +84,6 @@ export function ExperienceTimeline() {
       className="experience-timeline"
       aria-label="Experience timeline"
     >
-      <span className="experience-timeline__contact-connector" aria-hidden="true">
-        <span className="experience-timeline__contact-connector-left-turn" />
-        <span className="experience-timeline__contact-connector-horizontal" />
-        <span className="experience-timeline__contact-connector-right-turn" />
-      </span>
       <h2 className="sr-only">Experience</h2>
 
       {experienceEntries.map((entry) => (

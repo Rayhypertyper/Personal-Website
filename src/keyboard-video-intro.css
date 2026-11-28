@@ -1,9 +1,19 @@
-html .guided-tour-video.guided-tour-video--standalone {
-  display: block;
+html .guided-tour-video--standalone[data-video-project="keyboard"] {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr);
 }
 
-html .guided-tour-video.guided-tour-video--standalone .guided-tour-video__player {
-  height: 100%;
+html .guided-tour-video:is(.guided-tour-video--captioned, .guided-tour-video--standalone[data-video-project="keyboard"]) .guided-tour-video__player {
+  align-self: center;
+  aspect-ratio: 20 / 13;
+  height: auto;
+  max-height: 100%;
+  min-height: 0;
+}
+
+html .guided-tour-video:is(.guided-tour-video--captioned, .guided-tour-video--standalone[data-video-project="keyboard"]) :is(.guided-tour-video__player, .guided-tour-video__poster) {
+  object-fit: cover;
+  object-position: center bottom;
 }
 
 .keyboard-video-intro__play {

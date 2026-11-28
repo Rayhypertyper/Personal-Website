@@ -1,10 +1,10 @@
 # Ray Xu Portfolio
 
-A responsive React and TypeScript portfolio for Ray Xu, presented through an interactive search-inspired interface.
+A responsive React and TypeScript portfolio for Ray Xu.
 
 ## Features
 
-- Search-style landing page with interactive portfolio filters.
+- Full-screen landing hero with a project still and navigation to Work, Experience, and Contact.
 - Project showcase featuring Invisiboard and AirCAD.
 - Experience timeline, about section, and Waterloo/Ottawa location globe.
 - Animated contact experience with local development preview and hosted email delivery.
@@ -13,10 +13,7 @@ A responsive React and TypeScript portfolio for Ray Xu, presented through an int
   typed narration and project metrics, automatic pacing, pause/resume,
   preloaded fullscreen muted demos, scroll-to-exit,
   and remembered completion with explicit replay. Browsers that deny automatic native fullscreen
-  use a full-viewport video presentation. A full-width tour card tops the All page and
-  the whole card starts the tour. On the first All view of each page load, the rest of the
-  page dims for two seconds; any click, scroll, or key press clears it immediately.
-  A floating reminder (dismissable for the session) appears on every section except Contact when the card is off screen.
+  use a full-viewport video presentation. Use Quick Tour in the landing hero to start or replay it.
 
 ## Stack
 
@@ -65,17 +62,9 @@ reactivation instructions.
 
 ## Enhanced guided tour (active)
 
-The All-page card promises "30 seconds" (a desktop run measured 40.0 s through
-the synchronized finale, with the individual sequence ending at 36.3 s).
-The floating reminder advertises `TOUR_CTA_DURATION_SECONDS` (37 sec) from
-`src/tour-config.ts`; the in-tour
-countdown starts at the same value and ticks once per active second, including
-search transitions. It reaches exactly 0 when the individual sequence ends,
-in the same frame the planets start turning together, and stays at 0 throughout
-the synchronized finale. Pausing or hiding the page freezes it. The finale,
-completion toast's hold, and exit animation are excluded. The floating
-reminder (every section except Contact) remembers dismissal in sessionStorage under `TOUR_FLOAT_DISMISSED_KEY`.
-Analytics hooks are `data-tour-cta="hero" | "floating" | "floating-dismiss"`.
+The in-tour countdown starts at 30 displayed seconds and freezes when the
+tour is paused or the document is hidden. It reaches 0 at the synchronized
+finale. The Quick Tour button uses the hook `data-tour-cta="hero"`.
 
 The opt-in tour takes about 40 seconds, plus buffering. A seeded millisecond
 schedule drives page typing, punctuation
@@ -84,10 +73,8 @@ count-ups. Original copy reserves the layout and remains accessible. One soft
 spotlight eases between text blocks; project headings share a block with their
 description, metrics get individual blocks, and Nokia keeps its whole card lit.
 
-Forward section changes type “Ray Xu projects”, “Ray Xu experience”, and
-“Ray Xu contact” into the real search bar, show a brief Searching state, slide
-the tab underline, and reveal the results. Back and progress buttons switch
-immediately. The search query remains consistent with the selected section.
+The tour navigates directly between the landing page, Work, Experience, and
+Contact. The production routes and navigation links open those same views.
 
 Prepared, muted demos expand from their project cards without automatically
 requesting native fullscreen. Maximize remains available. Keyboard plays
@@ -107,8 +94,7 @@ orbit's position. The toast then dismisses, the sticky note nudges, and Contact
 keeps its heading focused. Interaction during the ending
 completes immediately. Finish also completes immediately.
 
-Pause restores the ordinary page and preserves elapsed typing, counts, dwell,
-and handoff progress. Hidden documents suspend these clocks and playback.
+Pause restores the ordinary page and preserves elapsed typing, counts, and dwell. Hidden documents suspend these clocks and playback.
 Reduced motion shows final text/counts, uses static emphasis and a short demo
 fade, switches sections instantly, and shows a stationary completion toast.
 The six progress segments and remaining-time estimate stay accessible through

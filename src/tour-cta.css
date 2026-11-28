@@ -3,36 +3,27 @@
 /* Hallmark · reworded "Sponsored result" to "A tour of my projects and experience." · 54, the old eyebrow did not tell visitors where the tour goes. */
 
 :root {
-  --tour-paper: #f9cd54;
-  --tour-ink: #30251c;
-  --tour-secondary: #614523;
-  --tour-stamp-rule: #9a7131;
-  --tour-stub: #34271f;
-  --tour-stub-hover: #4e382a;
-  --tour-stub-pressed: #241b16;
-  --tour-on-stub: #fff1cf;
-  --tour-perforation: #b59c75;
+  --tour-paper: var(--accent);
+  --tour-ink: var(--on-accent);
+  --tour-secondary: var(--on-accent);
+  --tour-stamp-rule: color-mix(in oklab, var(--on-accent) 62%, transparent);
+  --tour-stub: var(--dark-surface);
+  --tour-stub-hover: oklch(30% 0.026 249);
+  --tour-stub-pressed: var(--on-accent);
+  --tour-on-stub: var(--on-dark);
+  --tour-perforation: color-mix(in oklab, var(--on-dark) 55%, transparent);
   --tour-focus: var(--accent-strong);
-  --tour-shade: rgb(32 26 21 / 48%);
+  --tour-shade: color-mix(in oklab, var(--dark-surface) 26%, transparent);
   --tour-mask-light: #fff;
   --tour-mask-dark: #000;
   --tour-clear: transparent;
-  --tour-sans: "Polaris", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-  --tour-serif: "bookman-jf-pro", "Bookman JF Pro", "TeX Gyre Bonum", Georgia, serif;
+  --tour-sans: var(--font-body);
+  --tour-serif: var(--font-display);
 }
 
 :root[data-theme="dark"] {
-  --tour-paper: #e6b958;
-  --tour-ink: #281e15;
-  --tour-secondary: #4b341f;
-  --tour-stamp-rule: #8b622a;
-  --tour-stub: #493521;
-  --tour-stub-hover: #5a4126;
-  --tour-stub-pressed: #332619;
-  --tour-on-stub: #fff0c3;
-  --tour-perforation: #c8a56e;
-  --tour-focus: #ffd373;
-  --tour-shade: rgb(2 6 16 / 60%);
+  --tour-stub: var(--surface-raised);
+  --tour-shade: color-mix(in oklab, var(--dark-surface) 45%, transparent);
 }
 
 .tour-cta {
@@ -46,7 +37,7 @@
   width: 100%;
   padding: 0;
   border: 0;
-  border-radius: 8px;
+  border-radius: var(--corner-radius);
   background: var(--tour-clear);
   color: var(--tour-ink);
   font-family: var(--tour-sans);
@@ -104,7 +95,7 @@
 .tour-cta__number {
   font-family: var(--tour-serif);
   font-size: 36px;
-  font-style: italic;
+  font-style: normal;
   font-weight: 400;
   line-height: 0.95;
   letter-spacing: -0.06em;
@@ -125,11 +116,12 @@
 .tour-cta__title {
   min-width: 0;
   font-size: clamp(28px, 3.6cqi, 44px);
-  font-weight: 600;
+  font-weight: 400;
   line-height: 1.08;
   letter-spacing: -0.04em;
   text-wrap: balance;
   overflow-wrap: break-word;
+  font-family: var(--font-display);
 }
 
 .tour-cta__route {
