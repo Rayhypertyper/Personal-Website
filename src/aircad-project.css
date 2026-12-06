@@ -155,14 +155,25 @@ html[data-theme="dark"] .aircad-recognition {
 }
 
 @media (max-width: 1180px) {
+  /* The upward shifts on the divider and the AirCAD card only work on desktop, where
+     styles.css adds 60px above the divider to make room. Without that room they dragged
+     both up over Invisiboard's metrics, so drop them and mirror the spacing above the line. */
+  .projects-showcase .projects-divider {
+    translate: none;
+    transform: translateX(clamp(-30px, -2vw, -14px));
+  }
+
   .projects-showcase .projects-feature--aircad {
     grid-template-areas: "copy media";
+    margin-top: clamp(22px, 2.2vw, 32px);
   }
 }
 
 @media (max-width: 840px) {
   .projects-showcase .projects-feature--aircad {
     grid-template-areas: "copy" "media";
+    /* Stacked, the title starts the card, so give it Invisiboard's top padding. */
+    padding-top: clamp(22px, 3.5vw, 40px);
   }
 
   /* Keep the stacked layout's drawings in the title space and side gutters. */

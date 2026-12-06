@@ -162,25 +162,6 @@
   white-space:nowrap;
 }
 
-.experience-card__arrow {
-  position:absolute;
-  top:clamp(1.125rem,2.75dvh,1.75rem);
-  right:clamp(1rem,2vw,2rem);
-  width:clamp(2.5rem,3.5vw,3rem);
-  height:clamp(2.5rem,3.5vw,3rem);
-  display:grid;
-  place-items:center;
-  border:1px solid #dce4e4;
-  border-radius:50%;
-  color:var(--accent-strong);
-  background:var(--surface-soft);
-}
-
-.experience-card__arrow svg {
-  width:50%;
-  height:50%;
-}
-
 .experience-logo {
   display:block;
   flex:none;
@@ -268,6 +249,45 @@
   color:#c6a24a;
   font:700 10px/1 Arial,sans-serif;
   transform:translateX(-50%);
+}
+
+/* On the home page the rail draws down with the scroll. Each dot fills and its card slides in from
+   the right as the rail reaches it. Things hide at once and only their entrance is animated. */
+@media (prefers-reduced-motion:no-preference) {
+  .experience-timeline[data-scroll-reveal]::before {
+    transform:scaleY(var(--experience-rail-progress,0));
+    transform-origin:top;
+  }
+
+  .experience-timeline[data-scroll-reveal]::after {
+    opacity:0;
+  }
+
+  .experience-timeline[data-scroll-reveal][data-rail-complete]::after {
+    opacity:.86;
+    transition:opacity 400ms ease-out;
+  }
+
+  .experience-timeline[data-scroll-reveal] .experience-entry__node span {
+    transform:scale(0);
+  }
+
+  .experience-timeline[data-scroll-reveal] .experience-entry[data-revealed] .experience-entry__node span {
+    transform:none;
+    /* Keeps the colour fade HeroSky gives the dot when the sky behind it changes. */
+    transition:transform 420ms cubic-bezier(.34,1.56,.64,1),background-color 320ms ease-out;
+  }
+
+  .experience-timeline[data-scroll-reveal] .experience-card {
+    opacity:0;
+    translate:4rem 0;
+  }
+
+  .experience-timeline[data-scroll-reveal] .experience-entry[data-revealed] .experience-card {
+    opacity:1;
+    translate:none;
+    transition:opacity 450ms 80ms ease-out,translate 700ms 80ms cubic-bezier(.2,.7,.25,1);
+  }
 }
 
 .search-panel.map-search-panel {
@@ -850,8 +870,7 @@
     text-align:start;
   }
 
-  .experience-entry__rule,
-  .experience-card__arrow {
+  .experience-entry__rule {
     display:none;
   }
 

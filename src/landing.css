@@ -139,9 +139,11 @@ html:has(.guided-tour-video--standalone) {
       #000b, #0007 25%, #0003 49%, #0001 72%, transparent 92%);
   opacity: var(--sun-visible);
 }
-:root[data-theme="dark"] .portfolio-header {
-  --sun-brightness: 1.38;
-  --sun-tint: rgb(255 219 157 / .14);
+/* At night the mark is a moon, with a cooler light. The home page's nav goes by its sky, not the theme. */
+:root[data-theme="dark"] .portfolio-header:not(.portfolio-header--sky),
+:root[data-hero-theme="dark"] .portfolio-header--sky {
+  --sun-brightness: 1.3;
+  --sun-tint: rgb(196 216 255 / .12);
 }
 .portfolio-header:has(.portfolio-header__wordmark:focus-visible) { --sun-focus: 1; }
 
@@ -167,13 +169,39 @@ html:has(.guided-tour-video--standalone) {
   font-weight: 650;
   font-size: 0.875rem;
 }
-.portfolio-header__inner a:hover:not(.portfolio-header__wordmark),
-.portfolio-header nav [aria-current="page"] {
+.portfolio-header {
+  --underline-offset: 4px;
+  --underline-thickness: 2px;
+}
+/* The current link's underline is a bar of its own (NavUnderline), drawn just like this. */
+.portfolio-header__inner a:hover:not(.portfolio-header__wordmark, [aria-current]) {
   text-decoration: underline;
   text-decoration-color: var(--accent-strong);
-  text-underline-offset: 4px;
+  text-decoration-thickness: var(--underline-thickness);
+  text-underline-offset: var(--underline-offset);
 }
-.portfolio-header__inner nav { display: flex; gap: clamp(24px, 3.5vw, 64px); }
+.portfolio-header__inner nav { position: relative; display: flex; gap: clamp(24px, 3.5vw, 64px); }
+/* It is placed and sized by script, from the baseline and left end of the current link's text. */
+.portfolio-header nav > .portfolio-header__underline {
+  position: absolute;
+  top: var(--underline-offset);
+  left: 0;
+  /* UNDERLINE_BASE_WIDTH in underline-motion.ts */
+  inline-size: 100px;
+  block-size: var(--underline-thickness);
+  background-color: var(--accent-strong);
+  transform-origin: 0 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 140ms ease-out, background-color 320ms ease-out;
+}
+.portfolio-header nav > .portfolio-header__underline[data-shown] { opacity: 1; }
+@media (forced-colors: active) {
+  .portfolio-header nav > .portfolio-header__underline {
+    forced-color-adjust: none;
+    background-color: LinkText;
+  }
+}
 .portfolio-header__inner .portfolio-header__wordmark {
   position: relative;
   z-index: 2;
@@ -197,38 +225,101 @@ html:has(.guided-tour-video--standalone) {
   pointer-events: none;
 }
 .portfolio-header__name { opacity: calc(1 - var(--sun-visible)); }
-.portfolio-header__sun {
+.portfolio-header__sun,
+.portfolio-header__moon {
   position: absolute;
-  color: #a65316;
   opacity: var(--sun-visible);
+}
+.portfolio-header__sun {
+  color: #a65316;
   filter: drop-shadow(0 0 5px rgb(255 179 63 / .55));
 }
 .portfolio-header__sun circle {
   fill: #ffe3a5;
   stroke: #be631b;
 }
-:root[data-theme="dark"] .portfolio-header__sun { color: #ffd183; }
+.portfolio-header__moon {
+  display: none;
+  color: oklch(88% 0.035 250);
+  filter: drop-shadow(0 0 5px rgb(186 208 255 / .5));
+}
+.portfolio-header__moon path { fill: oklch(95% 0.03 92); }
+:root[data-theme="dark"] .portfolio-header:not(.portfolio-header--sky) .portfolio-header__sun,
+:root[data-hero-theme="dark"] .portfolio-header--sky .portfolio-header__sun { display: none; }
+:root[data-theme="dark"] .portfolio-header:not(.portfolio-header--sky) .portfolio-header__moon,
+:root[data-hero-theme="dark"] .portfolio-header--sky .portfolio-header__moon { display: block; }
+
+/* On the home page the nav floats over the hero's sky (HeroSky) and stays while the sky changes. */
+.portfolio-header--sky {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: none;
+  color: var(--text);
+}
+
+/* Each block over the sky resolves its ink from its own side (site-theme.css), even where it would
+   otherwise take its color from the block around it. */
+:where([data-backdrop]) { color: var(--text); }
+/* Where a sky is mid-tone behind a block, it takes the strongest ink its side has (HeroSky's INK). */
+[data-backdrop="light"][data-backdrop-strong] {
+  --text: oklch(11% 0.025 250);
+  --text-secondary: var(--text);
+  --muted: var(--text);
+  --accent-strong: var(--text);
+}
+[data-backdrop="dark"][data-backdrop-strong] {
+  --text: #fff;
+  --text-secondary: var(--text);
+  --muted: var(--text);
+  --accent-strong: var(--text);
+}
+/* For the overscroll below the sky: its horizon, as HeroSky last painted it. */
+:root[data-hero-theme] body { background-color: var(--sky-horizon, var(--bg)); }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* Only while HeroSky switches a block's ink, so hover states keep their own timing. */
+  [data-ink-fading],
+  [data-ink-fading] :is(
+    a, p, li, span, strong, small, h2, .landing-button, .landing-hero__crop i, .projects-tech-chip
+  ) {
+    transition-property: color, background-color, border-color, text-shadow;
+    transition-duration: 320ms;
+    transition-timing-function: ease-out;
+  }
+}
 
 @media (prefers-reduced-motion: no-preference) {
   .portfolio-header::before { transition: opacity 320ms ease-out; }
   .portfolio-header__name { transition: opacity 150ms ease-out; }
-  .portfolio-header__sun {
+  .portfolio-header__sun,
+  .portfolio-header__moon {
     transform: rotate(calc(-20deg + 20deg * var(--sun-visible))) scale(calc(.76 + .24 * var(--sun-visible)));
     transition: opacity 200ms ease-out, transform 280ms cubic-bezier(.2, .7, .25, 1);
   }
 }
 
 @media (forced-colors: active) {
-  .portfolio-header::before { display: none; }
+  .portfolio-header::before,
+  .landing-hero__grid { display: none; }
   .portfolio-header__wordmark:focus-visible { outline-color: CanvasText; }
-  .portfolio-header__sun { color: LinkText; filter: none; }
-  .portfolio-header__sun circle { fill: Canvas; stroke: LinkText; }
+  .portfolio-header__sun,
+  .portfolio-header__moon { color: LinkText; filter: none; }
+  .portfolio-header__sun circle,
+  .portfolio-header__moon path { fill: Canvas; stroke: LinkText; }
+}
+
+/* The hero and the projects below it share HeroSky's sky, which stays put while they scroll. */
+.landing-home {
+  position: relative;
+  isolation: isolate;
+  color: var(--text);
 }
 
 .landing-hero {
   position: relative;
   isolation: isolate;
-  background: var(--bg);
+  color: var(--text);
   --hero-padding: clamp(12px, 3dvh, 40px);
   --hero-link-height: 44px;
   --hero-announcement-gap: 12px;
@@ -242,13 +333,21 @@ html:has(.guided-tour-video--standalone) {
   --hero-image-height: var(--hero-wide-image-height);
   --hero-frame-width: calc(var(--hero-image-height) * var(--hero-image-ratio) + 2 * 8px);
 }
-.landing-hero::before {
-  content: "";
+.landing-hero__stage { position: relative; }
+/* Dot grid drawn by HeroDotGrid; it bends into a mesh under the cursor. */
+.landing-hero__grid {
   position: absolute;
   z-index: -1;
-  inset: 0 0 0 35%;
-  background: radial-gradient(circle, var(--portfolio-grid) 1px, transparent 1.3px) center / 18px 18px;
-  mask-image: linear-gradient(90deg, transparent, var(--text) 35%, var(--text));
+  inset-block-start: 0;
+  inset-inline-start: 35%;
+  inline-size: 65%;
+  block-size: 100%;
+  color: var(--text);
+  /* Fade in from the left, and from the top so the grid doesn't stop hard under the nav. */
+  mask-image:
+    linear-gradient(90deg, transparent, #000 35%),
+    linear-gradient(180deg, transparent, #000 clamp(96px, 25%, 220px));
+  mask-composite: intersect;
   opacity: .54;
   pointer-events: none;
 }
@@ -258,20 +357,133 @@ html:has(.guided-tour-video--standalone) {
   flex-direction: column;
   padding-block-end: env(safe-area-inset-bottom, 0px);
 }
+/* The announcement is a banner towed by a small plane (TowBanner). The row stays put for HeroSky's
+   measurements; the tow inside it bobs, and its cloth ripples, by script. */
 .landing-hero__announcement {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) auto;
-  align-items: center;
-  gap: 12px;
   margin-block-start: var(--hero-announcement-gap);
-  padding-inline: 12px;
-  border-inline-start: 1px solid var(--accent-strong);
-  background: var(--accent-soft);
   color: var(--text);
   font-size: 0.875rem;
   line-height: 1.3;
 }
 .landing-hero__announcement p { margin: 0; padding-block: 4px; }
+.tow {
+  --tow-plane-width: 112px;
+  --tow-bridle-width: 20px;
+  /* The plane and banner keep their daytime colors at every hour, whatever the sky behind them. */
+  color-scheme: light;
+  --surface: oklch(97.8% 0.004 215);
+  --surface-raised: oklch(99% 0.004 215);
+  --text: oklch(16% 0.032 250);
+  --text-secondary: oklch(34% 0.022 245);
+  --muted: oklch(49% 0.018 240);
+  --accent-strong: oklch(52% 0.15 48);
+  --accent-soft: color-mix(in oklab, var(--accent) 13%, var(--surface));
+  color: var(--text);
+  text-shadow: none;
+  display: flex;
+  align-items: center;
+}
+.tow__banner {
+  position: relative;
+  isolation: isolate;
+  flex: 1 1 auto;
+  min-inline-size: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 12px;
+  margin-inline-end: var(--tow-bridle-width);
+  padding-inline: 12px 16px;
+  /* Swings about the pole, where the bridle holds it. */
+  transform-origin: 100% 50%;
+}
+.tow__cloth {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  inline-size: 100%;
+  block-size: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.tow__cloth-fill {
+  fill: var(--accent-soft);
+  stroke: color-mix(in oklab, var(--accent-strong) 28%, transparent);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+.tow__pole,
+.tow__bridle path,
+.tow__line {
+  fill: none;
+  stroke: var(--text);
+  vector-effect: non-scaling-stroke;
+}
+.tow__pole { stroke-width: 2.5; stroke-linecap: round; }
+.tow__bridle {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 100%;
+  inline-size: var(--tow-bridle-width);
+  block-size: 100%;
+  overflow: visible;
+  pointer-events: none;
+}
+.tow__bridle path,
+.tow__line { stroke-width: 1; stroke-linejoin: round; opacity: .7; }
+/* Taller than the banner, but laid out no taller, so the row keeps its height. */
+.tow__plane {
+  flex: none;
+  inline-size: var(--tow-plane-width);
+  block-size: auto;
+  margin-block: calc(var(--tow-plane-width) * -0.1);
+  overflow: visible;
+  transform-origin: 0 50%;
+}
+.tow__body,
+.tow__accent,
+.tow__wheel,
+.tow__spinner {
+  stroke: var(--text);
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+}
+.tow__body { fill: var(--surface-raised); }
+.tow__accent { fill: var(--accent); }
+.tow__stripe { fill: none; stroke: var(--accent); stroke-width: 2.2; stroke-linecap: round; }
+.tow__window { fill: var(--text); opacity: .78; }
+.tow__strut { fill: none; stroke: var(--text); stroke-width: 1.2; stroke-linecap: round; }
+.tow__wheel,
+.tow__spinner { fill: var(--text); }
+.tow__prop-disk { fill: var(--text); opacity: .16; }
+.tow__prop-blade {
+  fill: var(--text);
+  opacity: 0;
+  transform-box: fill-box;
+  transform-origin: center;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tow[data-gust] .tow__prop-blade { opacity: .85; animation: tow-prop 90ms linear infinite; }
+}
+@keyframes tow-prop {
+  0%, 100% { transform: scaleY(1); }
+  50% { transform: scaleY(.06); }
+}
+@media (max-width: 46rem) {
+  .tow { --tow-plane-width: 76px; --tow-bridle-width: 12px; }
+}
+/* On a phone the plane takes width from the copy, so the banner tightens to keep to about three lines. */
+@media (max-width: 30rem) {
+  .landing-hero__announcement { font-size: 0.8125rem; }
+  .tow { --tow-plane-width: 60px; --tow-bridle-width: 8px; }
+  .tow__banner { gap: 8px; padding-inline: 10px 12px; }
+  .tow__banner a { gap: 6px; }
+}
+@media (forced-colors: active) {
+  .tow__cloth-fill { fill: Canvas; stroke: CanvasText; }
+  .tow__body, .tow__wheel, .tow__spinner { fill: Canvas; }
+  .tow__accent, .tow__window, .tow__prop-disk { fill: CanvasText; }
+}
 .landing-hero__display {
   flex: 1;
   display: grid;
@@ -309,7 +521,15 @@ html:has(.guided-tour-video--standalone) {
   color: var(--text-secondary);
   line-height: 1.35;
 }
-.landing-hero__lead { font-size: var(--hero-lead-size); }
+.landing-hero__lead {
+  margin-block-start: clamp(14px, 4.5dvh, 36px);
+  font-size: var(--hero-lead-size);
+}
+/* Both roles stay on one row while the tour types them; its block layout would otherwise stack them. */
+html[data-tour-implementation="overhaul"] #results[data-active-tour-stop] .landing-hero__lead .tour-page-text.tour-page-text--inline {
+  display: inline-grid;
+  vertical-align: top;
+}
 .landing-hero__skills { font-size: max(0.8125rem, calc(var(--hero-lead-size) * 0.8)); }
 
 @container (inline-size >= 18rem) {
@@ -414,10 +634,113 @@ html:has(.guided-tour-video--standalone) {
   font-weight: 700;
   text-decoration: none;
 }
+/* The banner link is only as big as its words, so an invisible pad around it makes it easy to hit.
+   It reaches into the cloth's padding and the gap before it, and past the cloth's top and bottom. */
+.landing-hero__announcement a { position: relative; }
+.landing-hero__announcement a::after {
+  content: "";
+  position: absolute;
+  inset-block: -12px;
+  inset-inline: -40px -14px;
+}
 .landing-hero__figure figcaption a:hover, .landing-hero__announcement a:hover {
   text-decoration-line: underline;
   text-decoration-color: var(--accent-strong);
 }
+
+/* The projects, below the hero. They take the Projects page's layout, minus its solid band,
+   so the sky shows through, and the dark theme's details once night falls. */
+.landing-section {
+  scroll-margin-top: calc(var(--portfolio-nav-height) + env(safe-area-inset-top, 0px));
+}
+.landing-section:focus { outline: none; }
+.landing-section__heading {
+  margin: 0;
+  margin-block-end: clamp(1.5rem, 4dvh, 3rem);
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 3.6vw, 3rem);
+  font-weight: 400;
+  line-height: 1.1;
+}
+.landing-projects { padding-block-start: clamp(2rem, 6dvh, 4rem); }
+/* The first project's own top space would leave its heading stranded above it. */
+.landing-projects .landing-section__heading { margin-block-end: 0; }
+.portfolio-frame .landing-projects .projects-feature--keyboard { margin-block-start: 0; padding-block-start: 0; }
+.portfolio-frame .landing-projects .projects-showcase {
+  transform: none;
+  margin-bottom: 0;
+}
+.landing-projects .projects-feature::before { background: none; }
+.landing-projects [data-backdrop="dark"] .projects-tech-chip {
+  border-color: var(--line);
+  box-shadow: inset 0 1px 0 rgb(222 239 255 / .08), 0 3px 9px rgb(0 0 0 / .2);
+}
+.landing-projects .projects-divider[data-backdrop="dark"] {
+  background: linear-gradient(90deg, transparent, rgb(135 178 235 / .32) 10%, rgb(135 178 235 / .32) 90%, transparent);
+}
+/* Each entrance waits until the projects first come into view. */
+.landing-projects:not([data-revealed]) :is(
+  .projects-feature__media, .projects-feature__copy, .projects-feature__metrics
+) {
+  animation-play-state: paused;
+}
+/* The projects start and end on the same edges as the section headings. */
+.portfolio-frame .portfolio-main .landing-projects .search-panel__inner { padding-inline: 0; }
+.portfolio-frame .landing-projects .projects-showcase {
+  box-sizing: border-box;
+  max-width: var(--portfolio-max-width);
+  margin-inline: auto;
+  padding-inline: max(var(--portfolio-gutter), env(safe-area-inset-left, 0px))
+    max(var(--portfolio-gutter), env(safe-area-inset-right, 0px));
+}
+.portfolio-frame .landing-projects .projects-feature { width: 100%; margin-inline: 0; padding-inline: 0; }
+.portfolio-frame .landing-projects .projects-divider { width: 100%; margin-inline: 0; transform: none; translate: none; }
+/* The experience and contact follow the projects, on the same sky. */
+.landing-experience { padding-block: clamp(3rem, 10dvh, 7rem) 5rem; }
+@media (min-width: 56.3125rem) {
+  .landing-experience .experience-entry__period { text-align: left; }
+  .landing-experience .experience-entry__rule { align-self: flex-start; }
+}
+.landing-experience [data-backdrop="dark"] .experience-card {
+  border-color: var(--line);
+  box-shadow: 0 7px 17px rgb(0 0 0 / .2), inset 0 1px 0 rgb(222 239 255 / .08);
+}
+.landing-experience [data-backdrop="dark"] .experience-entry__node {
+  border-color: var(--line);
+}
+
+/* Contact fills the screen under the nav. It drops its own scene's backdrop, stars and haze, so the
+   sky carries on through it. */
+.portfolio-frame .portfolio-main .landing-contact .contact-experience {
+  min-block-size: max(620px, calc(100svh - var(--portfolio-nav-height) - env(safe-area-inset-top, 0px)));
+  background: none;
+}
+.landing-contact :is(.contact-paper-noise, .contact-star-field, .contact-nebula) { display: none; }
+/* Its heading and form start on the same edge as the other sections. */
+.portfolio-frame .portfolio-main .landing-contact .contact-intro {
+  left: calc(max(0px, (100% - var(--portfolio-max-width)) / 2) +
+    max(var(--portfolio-gutter), env(safe-area-inset-left, 0px)));
+}
+@media (max-width: 639px) {
+  .portfolio-frame .portfolio-main .landing-contact .contact-intro { width: calc(100% - 2 * var(--portfolio-gutter)); }
+}
+/* Its lines and labels go by the sky behind them, whichever theme is on. */
+.landing-contact .contact-cosmos[data-backdrop] .contact-orbit-ring {
+  border-color: color-mix(in oklab, var(--text) 24%, transparent);
+}
+.landing-contact .contact-cosmos[data-backdrop] .contact-connector {
+  background: linear-gradient(90deg, color-mix(in oklab, var(--text) 45%, transparent), color-mix(in oklab, var(--text) 12%, transparent));
+}
+/* The labels sit straight on the sky, in the text colour that goes with it. */
+.landing-contact .contact-cosmos[data-backdrop] :is(.contact-orbit-item__label, .contact-orbit-item__label strong) {
+  color: var(--text);
+}
+.landing-contact .contact-orbit-item__label strong {
+  text-shadow: none;
+}
+
+/* The tour expects the hero to be one screen. */
+:root[data-tour-present] :is(.landing-projects, .landing-experience, .landing-contact) { display: none; }
 
 @media (max-width: 57rem) {
   .landing-hero h1 { font-size: clamp(3rem, min(12vw, 20dvh), 8rem); }
@@ -433,7 +756,7 @@ html:has(.guided-tour-video--standalone) {
     --hero-padding: clamp(8px, 2.5dvh, 24px);
   }
   .landing-hero__display { grid-template-columns: minmax(0, 1fr); gap: clamp(12px, 3dvh, 40px); }
-  .landing-hero::before { inset: 36% 0 0 15%; }
+  .landing-hero__grid { inset-block-start: 36%; inset-inline-start: 15%; inline-size: 85%; block-size: 64%; }
   .landing-hero h1 {
     font-size: clamp(3rem, min(18.5vw, 13dvh), 8.5rem);
     margin-inline-start: -4px;
@@ -458,7 +781,7 @@ html:has(.guided-tour-video--standalone) {
 @media (max-width: 46rem) and (max-height: 37rem) {
   .landing-hero { --hero-image-height: clamp(5.5rem, calc(40dvh - 4.75rem), 12rem); }
   .landing-hero__display { gap: 16px; }
-  .landing-hero__lead,
+  .landing-hero__lead { margin-block-start: 12px; }
   .landing-hero__skills { margin-block-start: 8px; }
   .landing-hero__actions { margin-block-start: 12px; }
   .landing-hero__figure { max-inline-size: max(14.5rem, var(--hero-frame-width)); }

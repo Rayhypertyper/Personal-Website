@@ -3,22 +3,6 @@
 @import "tailwindcss/utilities.css" layer(utilities);
 @import "./src/site-theme.css";
 
-@font-face {
-  font-family: "Oxanium";
-  src: url("/fonts/Oxanium-Regular.ttf") format("truetype");
-  font-display: swap;
-  font-style: normal;
-  font-weight: 400;
-}
-
-@font-face {
-  font-family: "Oxanium";
-  src: url("/fonts/Oxanium-SemiBold.ttf") format("truetype");
-  font-display: swap;
-  font-style: normal;
-  font-weight: 600;
-}
-
 :root {
   --overview-accent: var(--accent-strong);
   --overview-ink: var(--text);
@@ -3581,8 +3565,10 @@ button:disabled {
   font-size: 43px;
   font-weight: 400;
   line-height: 1;
-  letter-spacing: -0.045em;
-  font-family: var(--font-display);
+  letter-spacing: -0.005em;
+  font-family: "Absans", var(--font-body);
+  /* Absans only ships in Regular, so an outline in the text color adds the weight. */
+  -webkit-text-stroke: 0.03em currentColor;
 }
 
 .projects-feature__copy p {
@@ -3710,13 +3696,13 @@ button:disabled {
   gap: 11px;
   height: 41px;
   padding: 0 15px;
-  border: 0;
+  border: 1px solid var(--text);
   border-radius: var(--corner-radius);
   color: var(--on-accent);
   background: var(--accent);
   font: inherit;
   box-shadow: var(--shadow-panel);
-  transition: background-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
+  transition: background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;
 }
 
 .projects-feature__button svg {
@@ -3808,6 +3794,19 @@ button:disabled {
 .projects-feature__github:active {
   box-shadow: 0 2px 5px rgba(166, 72, 47, 0.12);
   transform: translateY(0);
+}
+
+/* The GitHub and Devpost marks are dark, so these buttons stay light with dark ink under every theme. */
+.projects-feature .projects-feature__github {
+  border: 1px solid var(--text);
+  color: oklch(16% 0.032 250);
+  background: oklch(96% 0.006 240);
+}
+
+.projects-feature .projects-feature__github:is(:hover, :focus-visible) {
+  border-color: oklch(52% 0.15 48);
+  color: oklch(46% 0.14 48);
+  background: #fff;
 }
 
 .projects-feature__media {
@@ -4923,20 +4922,19 @@ button:disabled {
 }
 
 @media (max-width: 840px) {
+  /* The metrics fill their row here, so the doodle sits in the open space above its right end. */
   .projects-feature__doodle {
-    top: 50%;
+    top: auto;
     right: 0;
+    bottom: calc(100% + 12px);
     width: clamp(22px, 3.65vw, 28px);
-    transform: translateY(-50%);
+    transform: none;
   }
 }
 
 @media (max-width: 639px) {
   .projects-feature__doodle {
-    top: 50%;
-    right: 0;
     width: 22px;
-    transform: translateY(-50%);
   }
 }
 

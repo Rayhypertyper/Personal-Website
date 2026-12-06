@@ -1,0 +1,47 @@
+/*
+ * The cut to a home page section (section-transition.ts). The page crossfades in place, so the fixed
+ * sky behind it holds still, and the nav shows itself live throughout. Each shared element moves and
+ * grows from where it was into its place in the section, its old look giving way to the new.
+ */
+:root[data-section-transition] .portfolio-header { view-transition-name: section-nav; }
+
+/* Quick, so the two pages overlap only for a moment while the shared elements are still on their way. */
+:root[data-section-transition]::view-transition-group(root),
+:root[data-section-transition]::view-transition-old(root),
+:root[data-section-transition]::view-transition-new(root) {
+  animation-duration: 320ms;
+  animation-timing-function: cubic-bezier(0.65, 0, 0.35, 1);
+}
+
+:root[data-section-transition]::view-transition-group(section-nav),
+:root[data-section-transition]::view-transition-new(section-nav) { animation: none; }
+:root[data-section-transition]::view-transition-old(section-nav) { display: none; }
+
+:root[data-section-transition]::view-transition-group(*.section-shared) {
+  animation-duration: 640ms;
+  animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+}
+/* Both looks take the group's height from its left edge, so words keep their shape as they grow,
+   whatever room the element around them leaves to their right. */
+:root[data-section-transition]::view-transition-old(*.section-shared),
+:root[data-section-transition]::view-transition-new(*.section-shared) {
+  inline-size: auto;
+  block-size: 100%;
+  mix-blend-mode: normal;
+}
+:root[data-section-transition]::view-transition-old(*.section-shared) {
+  animation: section-shared-out 240ms cubic-bezier(0.4, 0, 1, 1) both;
+}
+:root[data-section-transition]::view-transition-new(*.section-shared) {
+  animation: section-shared-in 360ms 100ms cubic-bezier(0, 0, 0.2, 1) both;
+}
+
+/* While the shared elements fly, the sections on screen show only them, and every entrance of their
+   own waits. When they land, the sections show again and the entrances play. */
+[data-section-arriving] > * { visibility: hidden; }
+[data-section-arriving] [data-section-target] { visibility: visible; }
+/* Important, as an entrance's `animation` shorthand sets it running from any selector stronger than this. */
+[data-section-arriving] * { animation-play-state: paused !important; }
+
+@keyframes section-shared-out { to { opacity: 0; } }
+@keyframes section-shared-in { from { opacity: 0; } }

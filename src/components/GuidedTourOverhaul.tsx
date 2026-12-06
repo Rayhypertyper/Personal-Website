@@ -30,6 +30,7 @@ export const TOUR_STOPS = [
     estimatedMs: 15800,
     filter: "Projects",
     title: "Invisiboard",
+    videoSrc: KEYBOARD_DEMO_SRC,
     videoStart: 50,
     videoEnd: 57,
     durationSeconds: 1.5,
@@ -40,6 +41,7 @@ export const TOUR_STOPS = [
     estimatedMs: 7800,
     filter: "Projects",
     title: "AirCAD",
+    videoSrc: AIRCAD_DEMO.src,
     videoStart: AIRCAD_DEMO.start,
     videoEnd: AIRCAD_DEMO.end,
     videoTitle: "AirCAD",
@@ -68,6 +70,7 @@ export const TOUR_STOPS = [
   id: string;
   filter: FilterName;
   title: string;
+  videoSrc?: string;
   videoStart?: number;
   videoEnd?: number;
   videoTitle?: string;
@@ -254,10 +257,10 @@ export function GuidedTour({ stopIndex, paused, onPauseChange, onNavigate, onExi
 
     // Mount, download, and seek the viewport player during the explanation.
     const video = target?.querySelector<HTMLVideoElement>("video");
-    const src = stop.id === "keyboard" ? KEYBOARD_DEMO_SRC : video?.currentSrc || video?.querySelector("source")?.src;
-    if (video && src && typeof stop.videoStart === "number") {
+    // Cards loop short preview clips; the start and end times refer to the full demos.
+    if (video && stop.videoSrc && typeof stop.videoStart === "number") {
       video.pause();
-      setDemo({ stopId: stop.id, src, poster: video.poster, title: stop.videoTitle ?? stop.title, start: stop.videoStart, end: stop.videoEnd, origin: target?.querySelector<HTMLElement>(".projects-feature__media") ?? undefined });
+      setDemo({ stopId: stop.id, src: stop.videoSrc, poster: video.poster, title: stop.videoTitle ?? stop.title, start: stop.videoStart, end: stop.videoEnd, origin: target?.querySelector<HTMLElement>(".projects-feature__media") ?? undefined });
     } else {
       setDemo(null);
     }

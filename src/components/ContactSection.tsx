@@ -74,7 +74,7 @@ const ORBITS: readonly OrbitDefinition[] = [
   },
   {
     name: "schedule",
-    label: "Calendy",
+    label: "Calendly",
     phase: -Math.PI / 2 + ORBIT_PHASE_STEP * 3,
     icon: <CalendarDays className="contact-planet__icon" aria-hidden="true" />,
   },
@@ -3752,6 +3752,36 @@ export function ContactSection({
     );
   };
 
+  useEffect(() => {
+    const form = formRef.current;
+    if (!form || !("IntersectionObserver" in window)) return;
+
+    // Touch devices would pop the on-screen keyboard unprompted.
+    if (window.matchMedia("(pointer: coarse)").matches) return;
+
+    const nameInput = form.querySelector<HTMLInputElement>('input[name="name"]');
+    if (!nameInput) return;
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry?.isIntersecting) return;
+
+        const active = document.activeElement;
+        const userIsTyping =
+          active instanceof HTMLElement &&
+          active !== document.body &&
+          active.matches("input, textarea, select, [contenteditable='true']");
+
+        observer.disconnect();
+        if (!userIsTyping) nameInput.focus({ preventScroll: true });
+      },
+      { threshold: 0.6 },
+    );
+
+    observer.observe(form);
+    return () => observer.disconnect();
+  }, []);
+
   const focusContactForm = () => {
     formRef.current?.querySelector<HTMLInputElement>('input[name="name"]')?.focus();
   };
@@ -3894,7 +3924,7 @@ export function ContactSection({
 
       <div className="contact-intro">
         <div className="contact-recruiter">
-          <h2 id="contact-title" tabIndex={-1} data-tour-focus-block="contact-intro"><TourPageText>Want to talk?</TourPageText><span aria-hidden="true">_</span></h2>
+          <h2 id="contact-title" tabIndex={-1} data-tour-focus-block="contact-intro" data-shared="contact"><TourPageText>Want to talk?</TourPageText><span aria-hidden="true">_</span></h2>
           <p>I'm currently looking for software engineering opportunities.</p>
         </div>
 

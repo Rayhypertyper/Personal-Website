@@ -5,16 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
   <meta name="color-scheme" content="light dark" />
   <meta name="theme-color" content="#f0f5f6" />
-  <meta name="description" content="Ray Xu's software portfolio." />
+  <meta name="description" content="Computer vision, machine learning and full-stack projects by Ray Xu, including Invisiboard and AirCAD." />
   <meta property="og:type" content="website" />
-  <meta property="og:title" content="Ray Xu | Software Developer" />
-  <meta property="og:description" content="Ray Xu's software portfolio." />
-  <meta property="og:image" content="__SITE_ORIGIN__/og-integrated.png" />
+  <meta property="og:title" content="Projects | Ray Xu" />
+  <meta property="og:description" content="Computer vision, machine learning and full-stack projects by Ray Xu, including Invisiboard and AirCAD." />
+  <meta property="og:image" content="https://rayxu.dev/og-integrated.png" />
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Ray Xu | Software Developer" />
-  <meta name="twitter:description" content="Ray Xu's software portfolio." />
-  <meta name="twitter:image" content="__SITE_ORIGIN__/og-integrated.png" />
-  <title>Ray Xu | Software Developer</title>
+  <meta name="twitter:title" content="Projects | Ray Xu" />
+  <meta name="twitter:description" content="Computer vision, machine learning and full-stack projects by Ray Xu, including Invisiboard and AirCAD." />
+  <meta name="twitter:image" content="https://rayxu.dev/og-integrated.png" />
+  <title>Projects | Ray Xu</title>
+  <link rel="canonical" href="https://rayxu.dev/projects/" />
+  <meta property="og:url" content="https://rayxu.dev/projects/" />
   <script>
     if ("scrollRestoration" in history) {
       history.scrollRestoration = "manual";
@@ -26,12 +28,30 @@
     if (location.pathname.replace(/\/+$/, "") === "/aircad") {
       document.documentElement.dataset.aircadIntro = "true";
     }
+    // A first guess at night, so an evening visit doesn't flash the light page while the app loads.
+    // The app decides properly (HeroSky's isSkyDarkAt). This only knows the time zone, so it places
+    // the visitor on its meridian, 40° north (35° south where clocks go forward in January), and
+    // waits until the sun is 10° down: some zones' clocks run an hour off their sun.
+    (function () {
+      var now = new Date();
+      var year = now.getFullYear();
+      var january = new Date(year, 0, 1).getTimezoneOffset();
+      var july = new Date(year, 6, 1).getTimezoneOffset();
+      var day = (now.getTime() - Date.UTC(year, 0, 1)) / 864e5;
+      var radians = Math.PI / 180;
+      var declination = -23.44 * radians * Math.cos(2 * Math.PI * (day + 10) / 365);
+      var hourAngle = ((now.getTime() / 6e4 - Math.max(january, july)) / 4 - 180) * radians;
+      var latitude = (january < july ? -35 : 40) * radians;
+      var height = Math.asin(Math.sin(latitude) * Math.sin(declination) +
+        Math.cos(latitude) * Math.cos(declination) * Math.cos(hourAngle));
+      if (height < -10 * radians) document.documentElement.dataset.theme = "dark";
+    })();
   </script>
   <link rel="preload" href="/fonts/satoshi.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="/fonts/hedvig-letters-serif.woff2" as="font" type="font/woff2" crossorigin />
   <style>html[data-keyboard-intro=true] body{background:#090a0c}html[data-keyboard-intro=true] .browser-frame{visibility:hidden}html[data-aircad-intro=true] body{background:#090a0c}html[data-aircad-intro=true] .browser-frame{visibility:hidden}</style>
-  <script type="module" crossorigin src="/assets/index-CgtXjkmk.js"></script>
-  <link rel="stylesheet" crossorigin href="/assets/index-nubUQD-K.css">
+  <script type="module" crossorigin src="/assets/index-B-RUuR5Z.js"></script>
+  <link rel="stylesheet" crossorigin href="/assets/index-CA0O9kCK.css">
 </head>
 <body>
   <div class="browser-frame portfolio-frame" id="home">

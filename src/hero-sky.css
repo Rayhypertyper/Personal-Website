@@ -1,0 +1,169 @@
+/*
+ * The home page's sky, drawn by HeroSky. Two layers hold the palettes either side of the hour the
+ * sky shows (`--from-0`…`3` and `--to-0`…`3`, top to bottom), and the upper fades in by `--mix`. `--sky`
+ * runs from 0 (day) to 1 (night) with the visitor's clock and the scroll; each other timed piece
+ * carries its own span (`--from`, `--to`) and reads it as a 0–1 ramp, `--t`. HeroSky places the moon
+ * on its arc in px (`--moon-dx`, ...). Only opacity and translate change
+ * between palettes, so the browser can composite every frame.
+ *
+ * HeroSky reads the palettes' light to pick each block's ink: they are blended in sRGB, evenly spaced.
+ */
+.hero-sky,
+.hero-sky__veil {
+  /* A hazy morning, until HeroSky sets the hour's. */
+  --from-0: #8FB8E0;
+  --from-1: #BFD6EC;
+  --from-2: #E8EEF3;
+  --from-3: #F7EFE2;
+  --mix: 0;
+}
+
+.hero-sky {
+  --sky: 0;
+  position: fixed;
+  z-index: -2;
+  inset: 0 0 auto;
+  block-size: 100lvh;
+  overflow: clip;
+  pointer-events: none;
+}
+
+/* The top of the same sky, over the page and under the nav: copy scrolls behind it, not the nav.
+   HeroSky sets its exact height to the nav's. Its layers keep the full sky's size, so they line up. */
+.hero-sky__veil {
+  --sky: 0;
+  position: fixed;
+  z-index: 10;
+  inset: 0 0 auto;
+  block-size: calc(var(--portfolio-nav-height) + env(safe-area-inset-top, 0px));
+  overflow: clip;
+  pointer-events: none;
+  /* A soft lower edge, so copy slips under rather than being cut off. */
+  mask-image: linear-gradient(#000 calc(100% - 12px), transparent);
+}
+
+.hero-sky__veil .hero-sky__layer {
+  background-size: 100% 100lvh;
+  background-repeat: no-repeat;
+}
+
+.hero-sky__star-group,
+.hero-sky__moon {
+  --t: clamp(0, (var(--sky) - var(--from)) / (var(--to) - var(--from)), 1);
+}
+
+.hero-sky__layer {
+  position: absolute;
+  inset: 0;
+  background-color: var(--from-3);
+  background-image: linear-gradient(var(--from-0), var(--from-1), var(--from-2), var(--from-3));
+}
+
+.hero-sky__layer--next {
+  background-color: var(--to-3, var(--from-3));
+  background-image: linear-gradient(
+    var(--to-0, var(--from-0)), var(--to-1, var(--from-1)), var(--to-2, var(--from-2)), var(--to-3, var(--from-3))
+  );
+  opacity: var(--mix);
+  will-change: opacity;
+}
+
+/* Stars come out in three waves, thinning toward the horizon. None sit behind the nav links. */
+.hero-sky__stars {
+  --clear-top: calc(var(--portfolio-nav-height) + env(safe-area-inset-top, 0px));
+  position: absolute;
+  inset: 0;
+  mask-image: linear-gradient(transparent var(--clear-top), #000 calc(var(--clear-top) + 2.5rem), #000 30%, transparent 88%);
+}
+
+.hero-sky__star-group {
+  position: absolute;
+  inset: 0;
+  opacity: var(--t);
+  will-change: opacity;
+}
+
+.hero-sky__star-group i {
+  position: absolute;
+  inline-size: var(--star-size);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: oklch(96% 0.02 235);
+  box-shadow: 0 0 calc(var(--star-size) * 2.5) oklch(88% 0.05 240 / .55);
+}
+
+/*
+ * A crescent: a disc with an offset circle cut out of it, sliding along the arc (`--moon-dx`, `-dy`).
+ * It is in flow between the hero and the projects but takes no space. It sticks where the sky
+ * hangs it until its own place, above the first project's copy, scrolls up to meet it; then it
+ * scrolls away with the projects instead of passing behind their copy.
+ */
+.hero-sky__moon {
+  --sky: 0;
+  --arrival: 1;
+  /* Where the sky hangs its center, from the top of the screen; HeroSky sets both by the hour. */
+  --moon-x: 27%;
+  --moon-y: 22lvh;
+  --moon-size: clamp(2.75rem, 5.5vmin, 4.25rem);
+  --nav-bottom: calc(var(--portfolio-nav-height) + env(safe-area-inset-top, 0px));
+  /* Its center once the projects meet the nav: there, or higher if the copy starts sooner.
+     HeroSky measures --copy-top. */
+  --moon-rest: min(var(--moon-y), var(--copy-top, 100lvh) - 1rem - var(--moon-size) / 2);
+  position: sticky;
+  z-index: -1;
+  /* A sticky box's percentages refer to the screen. */
+  bottom: calc(100% - var(--moon-y) - var(--moon-size) / 2);
+  inline-size: var(--moon-size);
+  aspect-ratio: 1;
+  margin-block:
+    calc(var(--moon-rest) - var(--moon-size) / 2 - var(--nav-bottom))
+    calc(var(--nav-bottom) - var(--moon-rest) - var(--moon-size) / 2);
+  margin-inline-start: calc(var(--moon-x) - var(--moon-size) / 2);
+  pointer-events: none;
+  opacity: calc(var(--t) * var(--arrival));
+  translate: var(--moon-dx, 0) var(--moon-dy, 0);
+  will-change: opacity, translate;
+}
+
+.hero-sky__moon::before,
+.hero-sky__moon::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+}
+
+.hero-sky__moon::before {
+  inset: -110%;
+  background: radial-gradient(closest-side, oklch(92% 0.03 240 / .2), oklch(92% 0.03 240 / .07) 50%, transparent);
+}
+
+.hero-sky__moon::after {
+  inset: 0;
+  background: radial-gradient(circle at 34% 62%, oklch(98% 0.02 92), oklch(91% 0.035 88));
+  mask-image: radial-gradient(circle at 74% 30%, transparent 47%, #000 48.5%);
+}
+
+@media (max-width: 46rem) {
+  .hero-sky__moon {
+    --moon-x: 83%;
+    --moon-y: 20lvh;
+    --moon-size: clamp(2.5rem, 11vw, 3.25rem);
+  }
+  .hero-sky__star--wide-only { display: none; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .hero-sky[data-stars] .hero-sky__star--twinkle {
+    animation: hero-sky-twinkle var(--twinkle-duration) ease-in-out var(--twinkle-delay) infinite alternate;
+  }
+}
+
+@media (forced-colors: active) {
+  .hero-sky,
+  .hero-sky__veil,
+  .hero-sky__moon { display: none; }
+}
+
+@keyframes hero-sky-twinkle {
+  to { opacity: .3; }
+}

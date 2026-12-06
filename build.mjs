@@ -1,15 +1,64 @@
-import { copyFile, mkdir, rm, writeFile } from "node:fs/promises";
+import { mkdir, readFile, rm, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
 
 const root = process.cwd();
 const dist = resolve(root, "dist");
 const server = resolve(dist, "server");
 
-// GitHub Pages needs an actual entry document for direct route visits.
-for (const route of ["keyboard", "aircad", "projects"]) {
-  const directory = resolve(dist, "client", route);
+// GitHub Pages serves static files only, so the Worker's __SITE_ORIGIN__
+// replacement never runs there. Write each route's own entry document with its
+// title, description, canonical URL and social tags. Override with SITE_ORIGIN.
+const siteOrigin = (process.env.SITE_ORIGIN ?? "https://rayxu.dev").replace(/\/+$/, "");
+const routes = [
+  {
+    path: "",
+    title: "Ray Xu | Software Developer",
+    description: "Ray Xu's software portfolio.",
+  },
+  {
+    path: "projects",
+    title: "Projects | Ray Xu",
+    description:
+      "Computer vision, machine learning and full-stack projects by Ray Xu, including Invisiboard and AirCAD.",
+  },
+  {
+    path: "keyboard",
+    title: "Invisiboard | Ray Xu",
+    description:
+      "Invisiboard, an end-to-end machine learning system that detects and recognizes keystrokes using a webcam.",
+  },
+  {
+    path: "aircad",
+    title: "AirCAD | Ray Xu",
+    description: "AirCAD, a hand gesture and pen controlled CAD app by Ray Xu.",
+  },
+];
+
+const setMeta = (html, key, value) =>
+  html.replace(
+    new RegExp(`(<meta (?:name|property)="${key}" content=")[^"]*(")`),
+    (_, start, end) => `${start}${value}${end}`,
+  );
+
+const template = await readFile(resolve(dist, "client", "index.html"), "utf8");
+
+for (const { path, title, description } of routes) {
+  const url = `${siteOrigin}/${path ? `${path}/` : ""}`;
+  let html = template
+    .replaceAll("__SITE_ORIGIN__", siteOrigin)
+    .replace(
+      /<title>[^<]*<\/title>/,
+      `<title>${title}</title>\n  <link rel="canonical" href="${url}" />\n  <meta property="og:url" content="${url}" />`,
+    );
+  html = setMeta(html, "description", description);
+  html = setMeta(html, "og:title", title);
+  html = setMeta(html, "og:description", description);
+  html = setMeta(html, "twitter:title", title);
+  html = setMeta(html, "twitter:description", description);
+
+  const directory = resolve(dist, "client", path);
   await mkdir(directory, { recursive: true });
-  await copyFile(resolve(dist, "client", "index.html"), resolve(directory, "index.html"));
+  await writeFile(resolve(directory, "index.html"), html);
 }
 
 const worker = `

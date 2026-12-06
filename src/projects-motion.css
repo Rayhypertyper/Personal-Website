@@ -7,6 +7,10 @@
   animation: projects-demo-open 640ms var(--projects-entrance-ease) both;
 }
 
+.projects-showcase .projects-feature__actions :is(.projects-feature__button, .projects-feature__github) {
+  font-weight: 600;
+}
+
 .projects-feature__preview-toggle {
   position: absolute;
   inset-inline-end: 8px;

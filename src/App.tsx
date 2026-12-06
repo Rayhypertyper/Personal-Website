@@ -3,6 +3,7 @@ import type { FilterName } from "./components/FilterTabs";
 import { PortfolioHeader } from "./components/PortfolioHeader";
 import { PersonalGlobe } from "./components/PersonalGlobe";
 import { AllOverview } from "./components/AllOverview";
+import { isSkyDarkAt, type SkyAnchor } from "./components/HeroSky";
 import { ProjectsShowcase } from "./components/ProjectsShowcase";
 import { KeyboardVideoIntro } from "./components/KeyboardVideoIntro";
 import { AirCADVideoIntro } from "./components/AirCADVideoIntro";
@@ -12,7 +13,8 @@ import { ContactSection } from "./components/ContactSection";
 import { UnderConstructionOverlay } from "./components/UnderConstructionOverlay";
 import { GuidedTour, TOUR_STOPS } from "./components/GuidedTour";
 import { hasCompletedTour, TOUR_STORAGE_KEY } from "./contact-links";
-import { getPagePath, getPortfolioView, isPlainLinkClick, VIEW_HREFS, type OnViewLink } from "./portfolio-navigation";
+import { getHomeSection, getPagePath, getPortfolioView, isHomeSection, isPlainLinkClick, VIEW_HREFS, type OnViewLink } from "./portfolio-navigation";
+import { scrollToSection } from "./utils/scroll-to-section";
 import { TOUR_OVERHAUL_ENABLED } from "./tour-config";
 import "./globe.css";
 
@@ -20,11 +22,17 @@ function scrollToTop() {
   window.scrollTo({ top: 0, behavior: "instant" });
 }
 
+type Theme = "light" | "dark";
+
+// The theme the visitor's own clock gives: dark from dusk, when the home page's sky turns dark.
+const readClockTheme = (): Theme => (isSkyDarkAt(Date.now()) ? "dark" : "light");
+
 export function App() {
   const [keyboardIntro, setKeyboardIntro] = useState(() => getPagePath() === "/keyboard");
   const [aircadIntro, setAircadIntro] = useState(() => getPagePath() === "/aircad");
   const [activeView, setActiveView] = useState(getPortfolioView);
-  const [isDarkMode, setIsDarkMode] = useState(false);
+  const [clockTheme, setClockTheme] = useState(readClockTheme);
+  const [themeChoice, setThemeChoice] = useState<Theme | null>(null);
   const [tourStop, setTourStop] = useState<number | null>(null);
   const [tourPaused, setTourPaused] = useState(false);
   const [tourCompleted, setTourCompleted] = useState(hasCompletedTour);
@@ -34,6 +42,11 @@ export function App() {
   const restoreIntroFocus = useRef(false);
   const tourHasHistoryEntry = useRef(false);
   const previewsSuspended = keyboardIntro || aircadIntro || (tourStop !== null && !tourPaused);
+  const theme = themeChoice ?? clockTheme;
+  const isDarkMode = theme === "dark";
+  // The home page's sky shows the visitor's time, unless they picked the theme it isn't showing.
+  const skyAnchor: SkyAnchor = theme === clockTheme ? "now" : isDarkMode ? "midnight" : "noon";
+  const toggleTheme = () => setThemeChoice(isDarkMode ? "light" : "dark");
 
   const showView = useCallback((view: FilterName, method: "pushState" | "replaceState") => {
     const href = VIEW_HREFS[view];
@@ -49,16 +62,16 @@ export function App() {
   }, [showView]);
 
   const finishProjectIntro = useCallback(() => {
-    showView("Projects", "replaceState");
+    window.history.replaceState(null, "", VIEW_HREFS.Projects);
     restoreIntroFocus.current = true;
     setKeyboardIntro(false);
     setAircadIntro(false);
-  }, [showView]);
+  }, []);
 
   useEffect(() => {
     if (keyboardIntro || aircadIntro || !restoreIntroFocus.current) return;
     restoreIntroFocus.current = false;
-    const workLink = document.querySelector<HTMLElement>('.portfolio-header nav [aria-current="page"]');
+    const workLink = document.querySelector<HTMLElement>(`.portfolio-header nav a[href="${VIEW_HREFS.Projects}"]`);
     (workLink ?? mainRef.current)?.focus({ preventScroll: true });
   }, [keyboardIntro, aircadIntro]);
 
@@ -68,7 +81,7 @@ export function App() {
     if (!restoreFocus) return;
     requestAnimationFrame(() => {
       const focusTarget = document.querySelector<HTMLElement>("[data-tour-entry]")
-        ?? document.querySelector<HTMLElement>('.portfolio-header nav [aria-current="page"]')
+        ?? document.querySelector<HTMLElement>('.portfolio-header nav [aria-current]')
         ?? mainRef.current;
       focusTarget?.focus();
     });
@@ -111,16 +124,25 @@ export function App() {
     }
   }, [showTourView, tourStop]);
 
-  const changeView = useCallback((view: FilterName, focusId = "results") => {
+  const changeView = useCallback((view: FilterName, focusId?: string) => {
     setContactNoteNudge(false);
     if (!tourPaused) exitTour(false);
+    // A paused tour hides the sections below the hero, so it keeps to their own views.
+    if (isHomeSection(view) && !tourPaused) {
+      showView(view, "pushState");
+      setActiveView("All");
+      const animate = activeView === "All" && tourStop === null;
+      requestAnimationFrame(() => scrollToSection(view, { animate, focusId }));
+      return;
+    }
     if (view === activeView) {
+      showView(view, "pushState");
       scrollToTop();
       return;
     }
-    viewFocusId.current = focusId;
+    viewFocusId.current = focusId ?? "results";
     showView(view, "pushState");
-  }, [activeView, exitTour, showView, tourPaused]);
+  }, [activeView, exitTour, showView, tourPaused, tourStop]);
 
   const onViewLink: OnViewLink = (event, view, focusId) => {
     if (!isPlainLinkClick(event)) return;
@@ -133,17 +155,31 @@ export function App() {
       exitTour(false);
       setContactNoteNudge(false);
       setActiveView(getPortfolioView());
+      const section = getHomeSection();
+      if (section) requestAnimationFrame(() => scrollToSection(section, { animate: false }));
     };
     window.addEventListener("popstate", handleBackOrForward);
     return () => window.removeEventListener("popstate", handleBackOrForward);
   }, [exitTour]);
 
+  // Coming back to the tab is a fresh look at the clock; a theme flipping mid-read would not be.
   useEffect(() => {
-    document.documentElement.dataset.theme = isDarkMode ? "dark" : "light";
+    const recheck = () => {
+      if (document.visibilityState === "visible") setClockTheme(readClockTheme());
+    };
+    document.addEventListener("visibilitychange", recheck);
+    return () => document.removeEventListener("visibilitychange", recheck);
+  }, []);
+
+  // Before the first paint, so an evening visit never shows the light page.
+  useLayoutEffect(() => {
+    document.documentElement.dataset.theme = theme;
+    // On the home page HeroSky colors the browser's toolbar to match its sky instead.
+    if (activeView === "All") return;
     document
       .querySelector('meta[name="theme-color"]')
-      ?.setAttribute("content", isDarkMode ? "#111a23" : "#f0f5f6");
-  }, [isDarkMode]);
+      ?.setAttribute("content", theme === "dark" ? "#111a23" : "#f0f5f6");
+  }, [theme, activeView]);
 
   useLayoutEffect(() => {
     document.documentElement.dataset.tourImplementation = TOUR_OVERHAUL_ENABLED ? "overhaul" : "baseline";
@@ -158,6 +194,11 @@ export function App() {
       focusTarget?.focus({ preventScroll: focusTarget === mainRef.current });
     }
   }, [activeView]);
+
+  useLayoutEffect(() => {
+    const section = getHomeSection();
+    if (section) scrollToSection(section, { animate: false });
+  }, []);
 
   const home = activeView === "All";
   const viewClass = activeView === "Map" ? " map-search-panel"
@@ -188,7 +229,9 @@ export function App() {
         }}
       >
         {home ? (
-          <AllOverview onViewLink={onViewLink} onTourStart={startTour} tourCompleted={tourCompleted} />
+          <AllOverview onViewLink={onViewLink} onTourStart={startTour} tourCompleted={tourCompleted}
+            previewsSuspended={previewsSuspended} skyAnchor={skyAnchor}
+            isDarkMode={isDarkMode} onToggleTheme={toggleTheme} />
         ) : (
           <div className="search-panel__inner">
             <div className={`search-results-stack${activeView === "Map" ? " map-results" : ""}`}>
@@ -210,10 +253,7 @@ export function App() {
                   <UnderConstructionOverlay />
                 </div>
               ) : (
-                <ContactSection
-                  isDarkMode={isDarkMode}
-                  onToggleTheme={() => setIsDarkMode((current) => !current)}
-                />
+                <ContactSection isDarkMode={isDarkMode} onToggleTheme={toggleTheme} />
               )}
             </div>
           </div>

@@ -26,6 +26,24 @@
     if (location.pathname.replace(/\/+$/, "") === "/aircad") {
       document.documentElement.dataset.aircadIntro = "true";
     }
+    // A first guess at night, so an evening visit doesn't flash the light page while the app loads.
+    // The app decides properly (HeroSky's isSkyDarkAt). This only knows the time zone, so it places
+    // the visitor on its meridian, 40° north (35° south where clocks go forward in January), and
+    // waits until the sun is 10° down: some zones' clocks run an hour off their sun.
+    (function () {
+      var now = new Date();
+      var year = now.getFullYear();
+      var january = new Date(year, 0, 1).getTimezoneOffset();
+      var july = new Date(year, 6, 1).getTimezoneOffset();
+      var day = (now.getTime() - Date.UTC(year, 0, 1)) / 864e5;
+      var radians = Math.PI / 180;
+      var declination = -23.44 * radians * Math.cos(2 * Math.PI * (day + 10) / 365);
+      var hourAngle = ((now.getTime() / 6e4 - Math.max(january, july)) / 4 - 180) * radians;
+      var latitude = (january < july ? -35 : 40) * radians;
+      var height = Math.asin(Math.sin(latitude) * Math.sin(declination) +
+        Math.cos(latitude) * Math.cos(declination) * Math.cos(hourAngle));
+      if (height < -10 * radians) document.documentElement.dataset.theme = "dark";
+    })();
   </script>
   <link rel="preload" href="/fonts/satoshi.woff2" as="font" type="font/woff2" crossorigin />
   <link rel="preload" href="/fonts/hedvig-letters-serif.woff2" as="font" type="font/woff2" crossorigin />

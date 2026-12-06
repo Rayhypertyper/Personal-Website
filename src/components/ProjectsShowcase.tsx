@@ -122,8 +122,8 @@ export function ProjectsShowcase({ previewsSuspended }: { previewsSuspended: boo
         <AirCADDoodles />
         <div className="projects-feature__copy">
           <div className="projects-feature__title-row">
-            <h2 id="aircad-project-title" data-tour-focus-block="aircad-intro"><TourPageText>AirCAD</TourPageText></h2>
-            <Box className="projects-feature__settings" size={44} strokeWidth={1.5} aria-hidden="true" />
+            <h2 id="aircad-project-title" data-tour-focus-block="aircad-intro" data-shared="aircad"><TourPageText>AirCAD</TourPageText></h2>
+            <Box className="projects-feature__settings" size={44} strokeWidth={1.5} aria-hidden="true" data-shared="aircad-icon" />
           </div>
           <div className="aircad-recognition" data-tour-focus-block="aircad-intro">
             <Trophy size={16} strokeWidth={1.7} aria-hidden="true" />
