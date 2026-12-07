@@ -79,6 +79,7 @@ html[data-tour-implementation="overhaul"] :is(
   #results[data-active-tour-stop="keyboard"] [data-tour-target="keyboard"],
   #results[data-active-tour-stop="aircad"] [data-tour-target="aircad"],
   #results[data-active-tour-stop="experience"] [data-tour-target="experience"],
+  #results[data-active-tour-stop="tirivelo"] [data-tour-target="tirivelo"],
   #results[data-active-tour-stop="contact"] [data-tour-target="contact"]
 ) .tour-page-text {
   position: relative;
@@ -91,6 +92,7 @@ html[data-tour-implementation="overhaul"] :is(
   #results[data-active-tour-stop="keyboard"] [data-tour-target="keyboard"],
   #results[data-active-tour-stop="aircad"] [data-tour-target="aircad"],
   #results[data-active-tour-stop="experience"] [data-tour-target="experience"],
+  #results[data-active-tour-stop="tirivelo"] [data-tour-target="tirivelo"],
   #results[data-active-tour-stop="contact"] [data-tour-target="contact"]
 ) .tour-page-text__original {
   display: block;
@@ -388,14 +390,16 @@ html[data-tour-implementation="overhaul"] .aircad-doodle--keycap { --draw-delay:
 html[data-tour-implementation="overhaul"] .aircad-doodle--cube { --draw-delay: 240ms; }
 html[data-tour-implementation="overhaul"] .aircad-doodle--axes { --draw-delay: 360ms; }
 html[data-tour-implementation="overhaul"][data-tour-stop="aircad"] .aircad-doodle :is(.aircad-doodle__wash, .aircad-doodle__faint, .aircad-doodle__hidden-edge) { animation: tour-shade-in 400ms 600ms both; }
-html[data-tour-implementation="overhaul"][data-tour-stop="experience"] .experience-timeline::before { animation: tour-rail-draw 420ms ease-out both; }
-html[data-tour-implementation="overhaul"][data-tour-stop="experience"] [data-tour-target="experience"] .experience-entry__node span { animation: tour-node-fill 220ms 300ms ease-out both; }
-html[data-tour-implementation="overhaul"][data-tour-stop="experience"] [data-tour-target="experience"] .experience-logo { opacity: .4; transition: opacity 200ms; }
-html[data-tour-implementation="overhaul"][data-tour-stop="experience"] .experience-card:has(h3 [data-typing-state="complete"]) .experience-logo { opacity: 1; }
-html[data-tour-implementation="overhaul"] #results[data-active-tour-stop="experience"] [data-tour-target="experience"] .experience-card__tags { visibility: hidden; }
-html[data-tour-implementation="overhaul"] #results[data-active-tour-stop="experience"] [data-tour-target="experience"] .experience-card__tags .tour-page-text__original { opacity: 1; }
-html[data-tour-implementation="overhaul"] #results[data-active-tour-stop="experience"] [data-tour-target="experience"] .experience-card:has(.experience-card__description [data-typing-state="complete"]) .experience-card__tags { visibility: visible; }
-html[data-tour-implementation="overhaul"] #results[data-active-tour-stop="experience"] [data-tour-target="experience"] .experience-card:has(.experience-card__description [data-typing-state="complete"]) .experience-card__tags > span { animation: tour-stamp 160ms ease-out both; }
+/* Nokia and TiriVelo share these: the rail draws once as the tour arrives at Experience. */
+html[data-tour-implementation="overhaul"]:is([data-tour-stop="experience"], [data-tour-stop="tirivelo"]) .experience-timeline::before { animation: tour-rail-draw 420ms ease-out both; }
+html[data-tour-implementation="overhaul"]:is([data-tour-stop="experience"], [data-tour-stop="tirivelo"]) :is([data-tour-target="experience"], [data-tour-target="tirivelo"]) .experience-entry__node span { animation: tour-node-fill 220ms 300ms ease-out both; }
+html[data-tour-implementation="overhaul"][data-tour-stop="experience"] [data-tour-target="experience"] .experience-logo,
+html[data-tour-implementation="overhaul"][data-tour-stop="tirivelo"] [data-tour-target="tirivelo"] .experience-logo { opacity: .4; transition: opacity 200ms; }
+html[data-tour-implementation="overhaul"]:is([data-tour-stop="experience"], [data-tour-stop="tirivelo"]) .experience-card:has(h3 [data-typing-state="complete"]) .experience-logo { opacity: 1; }
+html[data-tour-implementation="overhaul"] :is(#results[data-active-tour-stop="experience"] [data-tour-target="experience"], #results[data-active-tour-stop="tirivelo"] [data-tour-target="tirivelo"]) .experience-card__tags { visibility: hidden; }
+html[data-tour-implementation="overhaul"] :is(#results[data-active-tour-stop="experience"] [data-tour-target="experience"], #results[data-active-tour-stop="tirivelo"] [data-tour-target="tirivelo"]) .experience-card__tags .tour-page-text__original { opacity: 1; }
+html[data-tour-implementation="overhaul"] :is(#results[data-active-tour-stop="experience"] [data-tour-target="experience"], #results[data-active-tour-stop="tirivelo"] [data-tour-target="tirivelo"]) .experience-card:has(.experience-card__description [data-typing-state="complete"]) .experience-card__tags { visibility: visible; }
+html[data-tour-implementation="overhaul"] :is(#results[data-active-tour-stop="experience"] [data-tour-target="experience"], #results[data-active-tour-stop="tirivelo"] [data-tour-target="tirivelo"]) .experience-card:has(.experience-card__description [data-typing-state="complete"]) .experience-card__tags > span { animation: tour-stamp 160ms ease-out both; }
 html[data-tour-implementation="overhaul"] .guided-tour__dot { width: 34px; height: 36px; }
 html[data-tour-implementation="overhaul"] .guided-tour__dot span { position: relative; overflow: hidden; width: 22px; height: 2px; border: 0; border-radius: 0; background: var(--tour-line); transform: none; }
 html[data-tour-implementation="overhaul"] .guided-tour__dot i { display: block; width: 100%; height: 100%; background: var(--tour-accent); transform: scaleX(0); transform-origin: left; }
@@ -409,8 +413,10 @@ html[data-tour-implementation="overhaul"][data-tour-stop="identity"] .guided-tou
 @keyframes tour-stamp { from { transform: scale(.96); } to { transform: scale(1); box-shadow: inset 0 0 0 1px rgb(163 81 51 / 20%); } }
 @media (prefers-reduced-motion: reduce) {
   html[data-tour-implementation="overhaul"][data-tour-stop="aircad"] .aircad-doodle :is(path, circle) { animation: none !important; stroke-dashoffset: 0; }
-  html[data-tour-implementation="overhaul"][data-tour-stop="experience"] :is(.experience-timeline::before, .experience-entry__node span, .experience-card__tags span) { animation: none; }
-  html[data-tour-implementation="overhaul"][data-tour-stop="experience"] [data-tour-target="experience"] .experience-logo { opacity: 1; transition: none; }
+  /* :is() cannot hold a pseudo-element, so the rail gets a selector of its own. */
+  html[data-tour-implementation="overhaul"]:is([data-tour-stop="experience"], [data-tour-stop="tirivelo"]) .experience-timeline::before,
+  html[data-tour-implementation="overhaul"]:is([data-tour-stop="experience"], [data-tour-stop="tirivelo"]) :is(.experience-entry__node span, .experience-card__tags span) { animation: none; }
+  html[data-tour-implementation="overhaul"]:is([data-tour-stop="experience"], [data-tour-stop="tirivelo"]) :is([data-tour-target="experience"], [data-tour-target="tirivelo"]) .experience-logo { opacity: 1; transition: none; }
   html[data-tour-implementation="overhaul"][data-tour-stop="identity"] .guided-tour { animation: none; }
   html[data-tour-implementation="overhaul"] .guided-tour__dot[aria-current="step"] i { transform: scaleX(1) !important; }
 }
@@ -421,5 +427,6 @@ html[data-tour-implementation="overhaul"] #results[data-active-tour-stop="contac
 html[data-tour-implementation="overhaul"][data-tour-paused] .halo-search-input__loading-char { animation-play-state: paused; }
 html[data-tour-implementation="overhaul"][data-tour-ending] .guided-tour { animation-play-state: running; }
 
-html[data-tour-implementation="overhaul"][data-tour-paused] :is(.aircad-doodle path, .aircad-doodle circle, .experience-timeline::before, .experience-entry__node span, .experience-card__tags span, .contact-sticky-note) { animation-play-state: paused; }
+html[data-tour-implementation="overhaul"][data-tour-paused] .experience-timeline::before,
+html[data-tour-implementation="overhaul"][data-tour-paused] :is(.aircad-doodle path, .aircad-doodle circle, .experience-entry__node span, .experience-card__tags span, .contact-sticky-note) { animation-play-state: paused; }
 html[data-tour-implementation="overhaul"][data-tour-hidden] .guided-tour { animation-play-state: paused; }

@@ -13,7 +13,7 @@ import { ContactSection } from "./components/ContactSection";
 import { UnderConstructionOverlay } from "./components/UnderConstructionOverlay";
 import { GuidedTour, TOUR_STOPS } from "./components/GuidedTour";
 import { hasCompletedTour, TOUR_STORAGE_KEY } from "./contact-links";
-import { getHomeSection, getPagePath, getPortfolioView, isHomeSection, isPlainLinkClick, VIEW_HREFS, type OnViewLink } from "./portfolio-navigation";
+import { getHomeSection, getPagePath, getPortfolioView, HOME_SECTION_IDS, isHomeSection, isPlainLinkClick, VIEW_HREFS, type OnViewLink } from "./portfolio-navigation";
 import { scrollToSection } from "./utils/scroll-to-section";
 import { TOUR_OVERHAUL_ENABLED } from "./tour-config";
 import "./globe.css";
@@ -41,6 +41,12 @@ export function App() {
   const viewFocusId = useRef<string | null>(null);
   const restoreIntroFocus = useRef(false);
   const tourHasHistoryEntry = useRef(false);
+  // Where the tour's content sat on screen as the tour ended, to keep it there on the home page.
+  const tourReturnAnchor = useRef<{ selector: string; top: number | null } | null>(null);
+  const activeViewRef = useRef(activeView);
+  activeViewRef.current = activeView;
+  const tourStopRef = useRef(tourStop);
+  tourStopRef.current = tourStop;
   const previewsSuspended = keyboardIntro || aircadIntro || (tourStop !== null && !tourPaused);
   const theme = themeChoice ?? clockTheme;
   const isDarkMode = theme === "dark";
@@ -101,6 +107,35 @@ export function App() {
       focusTarget?.focus({ preventScroll: true });
     });
   }, []);
+
+  /**
+   * The tour shows each section as a page of its own. Leaving it puts that section back under the hero,
+   * with the stop's content where it was on screen. Gives that section, or null when it stays put.
+   */
+  const returnHomeFromTour = useCallback(() => {
+    const view = activeViewRef.current;
+    if (!isHomeSection(view)) return null;
+    const stop = tourStopRef.current === null ? undefined : TOUR_STOPS[tourStopRef.current];
+    const target = stop?.filter === view ? document.querySelector(`[data-tour-target="${stop.id}"]`) : null;
+    tourReturnAnchor.current = target
+      ? { selector: `[data-tour-target="${stop?.id}"]`, top: target.getBoundingClientRect().top }
+      : { selector: `#${HOME_SECTION_IDS[view]}`, top: null };
+    setActiveView("All");
+    return view;
+  }, []);
+
+  const leaveTour = useCallback((restoreFocus = true) => {
+    const section = returnHomeFromTour();
+    exitTour(restoreFocus && !section);
+    if (section && restoreFocus) requestAnimationFrame(() => {
+      document.getElementById(HOME_SECTION_IDS[section])?.focus({ preventScroll: true });
+    });
+  }, [exitTour, returnHomeFromTour]);
+
+  const finishTour = useCallback((restoreFocus = true) => {
+    returnHomeFromTour();
+    completeTour(restoreFocus);
+  }, [completeTour, returnHomeFromTour]);
 
   const navigateTour = useCallback((index: number) => {
     const stop = TOUR_STOPS[index];
@@ -187,7 +222,12 @@ export function App() {
 
   useLayoutEffect(() => {
     document.documentElement.dataset.projectsPage = String(activeView === "Projects");
-    scrollToTop();
+    const tourReturn = tourReturnAnchor.current;
+    tourReturnAnchor.current = null;
+    const anchor = tourReturn && activeView === "All" ? document.querySelector(tourReturn.selector) : null;
+    if (!anchor || !tourReturn) scrollToTop();
+    else if (tourReturn.top === null) anchor.scrollIntoView({ behavior: "instant", block: "start" });
+    else window.scrollTo({ top: anchor.getBoundingClientRect().top + window.scrollY - tourReturn.top, behavior: "instant" });
     if (viewFocusId.current) {
       const focusTarget = document.getElementById(viewFocusId.current) ?? mainRef.current;
       viewFocusId.current = null;
@@ -222,7 +262,7 @@ export function App() {
         data-view={activeView}
         aria-label={home ? "Portfolio home" : activeView}
         data-active-tour-stop={tourStop !== null && !tourPaused ? TOUR_STOPS[tourStop].id : undefined}
-        data-tour-contact-nudge={contactNoteNudge && tourStop === null && activeView === "Contact" ? "true" : undefined}
+        data-tour-contact-nudge={contactNoteNudge && tourStop === null && (home || activeView === "Contact") ? "true" : undefined}
         onAnimationEnd={(event) => {
           // Consume this completion cue so returning to Contact cannot replay it.
           if (event.animationName === "tour-note-nudge") setContactNoteNudge(false);
@@ -260,7 +300,7 @@ export function App() {
         )}
         {tourStop !== null ? (
           <GuidedTour stopIndex={tourStop} paused={tourPaused} onPauseChange={changeTourPause}
-            onNavigate={navigateTour} onExit={exitTour} onComplete={completeTour} />
+            onNavigate={navigateTour} onExit={leaveTour} onComplete={finishTour} />
         ) : null}
         {keyboardIntro ? <KeyboardVideoIntro onComplete={finishProjectIntro} /> : null}
         {aircadIntro ? <AirCADVideoIntro onComplete={finishProjectIntro} /> : null}

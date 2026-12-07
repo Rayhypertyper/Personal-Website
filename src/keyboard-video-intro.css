@@ -13,7 +13,9 @@ html .guided-tour-video:is(.guided-tour-video--captioned, .guided-tour-video--st
 
 html .guided-tour-video:is(.guided-tour-video--captioned, .guided-tour-video--standalone[data-video-project="keyboard"]) :is(.guided-tour-video__player, .guided-tour-video__poster) {
   object-fit: cover;
-  object-position: center bottom;
+  /* Wide screens crop the clip. Take most of it from the top, but keep the
+     "V6 predicted text" row (44% down the frame) and the keyboard at the bottom in view. */
+  object-position: center 88%;
 }
 
 .keyboard-video-intro__play {

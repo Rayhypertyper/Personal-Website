@@ -7,19 +7,22 @@ import { TourTypedText, type TourTextRun } from "./TourTypedTextOverhaul";
 import { useStepTimer } from "../hooks/useStepTimer";
 import { buildTypingSchedule, TOUR_CHARACTERS_PER_SECOND, useTourTypewriter } from "../hooks/useTourTypewriterOverhaul";
 import { TourSpotlight, type SpotlightRect, type PlanetSpotlight, type PlanetFinaleClock } from "./TourSpotlight";
-import { TourProgress } from "./TourProgress";
-import { AIRCAD_DEMO, KEYBOARD_DEMO_SRC, TOUR_PLANET_FINALE_ENABLED } from "../tour-config";
+import { TourProgress, type TourProgressClock } from "./TourProgress";
+import { AIRCAD_TOUR_CLIP, KEYBOARD_DEMO_SRC, TOUR_PLANET_FINALE_ENABLED } from "../tour-config";
 import type { TourCount } from "./TourPageText";
 import "../guided-tour-overhaul.css";
 
 const PLANET_CHARACTERS_PER_SECOND = 18;
 const CONTACT_INTRO_HOLD_MS = 300;
 const PLANET_REVEAL_LEAD_MS = 100;
+const EXPERIENCE_STOP_IDS: readonly string[] = ["experience", "tirivelo"];
 
+// estimatedMs: each stop's length, measured December 6, 2026 at 1440 × 900 (two runs within 25 ms). It fills
+// the stop's progress segment and drives the countdown, so re-measure after changing a stop, clip or typing speed.
 export const TOUR_STOPS = [
   {
     id: "identity",
-    estimatedMs: 1800,
+    estimatedMs: 1400,
     filter: "All",
     title: "Ray Xu",
     durationSeconds: 1.8,
@@ -27,7 +30,7 @@ export const TOUR_STOPS = [
   },
   {
     id: "keyboard",
-    estimatedMs: 15800,
+    estimatedMs: 12200,
     filter: "Projects",
     title: "Invisiboard",
     videoSrc: KEYBOARD_DEMO_SRC,
@@ -38,28 +41,36 @@ export const TOUR_STOPS = [
   },
   {
     id: "aircad",
-    estimatedMs: 7800,
+    estimatedMs: 6000,
     filter: "Projects",
     title: "AirCAD",
-    videoSrc: AIRCAD_DEMO.src,
-    videoStart: AIRCAD_DEMO.start,
-    videoEnd: AIRCAD_DEMO.end,
+    videoSrc: AIRCAD_TOUR_CLIP.src,
+    videoStart: AIRCAD_TOUR_CLIP.start,
+    videoEnd: AIRCAD_TOUR_CLIP.end,
     videoTitle: "AirCAD",
     durationSeconds: 3,
     readingPauseMs: 350,
   },
   {
     id: "experience",
-    estimatedMs: 4700,
+    estimatedMs: 4000,
     filter: "Experience",
     title: "Nokia",
     durationSeconds: 5,
     readingPauseMs: 900,
   },
   {
+    id: "tirivelo",
+    estimatedMs: 6000,
+    filter: "Experience",
+    title: "TiriVelo",
+    durationSeconds: 5,
+    readingPauseMs: 900,
+  },
+  {
     id: "contact",
     // Individual planet sequence ends before the synchronized finale.
-    estimatedMs: 3100,
+    estimatedMs: 1800,
     filter: "Contact",
     title: "Want to talk?",
     blockOrder: ["contact-intro", "contact-planet-linkedin", "contact-planet-schedule"],
@@ -147,7 +158,7 @@ function getScrollContainer(target: Element): HTMLElement | null {
 
 export function GuidedTour({ stopIndex, paused, onPauseChange, onNavigate, onExit, onComplete }: GuidedTourProps) {
   const stop = TOUR_STOPS[stopIndex];
-  const progressClock = useRef({ stopId: "", elapsed: 0, countdownElapsed: 0 });
+  const progressClock = useRef<TourProgressClock>({ stopId: "", elapsed: 0 });
   const planetFinaleClock = useRef<PlanetFinaleClock>({ elapsedMs: 0, endMs: 0 });
   const panelRef = useRef<HTMLElement>(null);
   const demoStageRef = useRef<HTMLDivElement>(null);
@@ -276,8 +287,8 @@ export function GuidedTour({ stopIndex, paused, onPauseChange, onNavigate, onExi
     const targets = Array.from(target?.querySelectorAll<HTMLElement>("[data-tour-text-host]") ?? [])
       // Move from precision and recall straight to the demo, skipping the FPS beat.
       .filter((host) => stop.id !== "keyboard" || !host.closest('[data-tour-focus-block="keyboard-fps"]'))
-      // Nokia's technology row reveals together when its description completes.
-      .filter((host) => stop.id !== "experience" || !host.closest(".experience-card__tags"))
+      // Each role's technology row reveals together when its description completes.
+      .filter((host) => !EXPERIENCE_STOP_IDS.includes(stop.id) || !host.closest(".experience-card__tags"))
       .map((host) => {
       const original = host.querySelector<HTMLElement>(".tour-page-text__original");
       const runs = original ? getTextRuns(original) : [];

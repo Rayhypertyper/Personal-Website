@@ -227,7 +227,7 @@ export function ExperienceTimeline({
       <h2 className={headingClassName}>Experience</h2>
 
       {experienceEntries.map((entry) => (
-        <article className="experience-entry" key={entry.id} data-tour-target={entry.id === "nokia" ? "experience" : undefined}>
+        <article className="experience-entry" key={entry.id} data-tour-target={entry.id === "nokia" ? "experience" : entry.id}>
           <div className="experience-entry__period" aria-label={entry.period.join(" ")}>
             {entry.period.map((line) => (
               <span key={line}>{line}</span>
@@ -239,7 +239,7 @@ export function ExperienceTimeline({
             <span />
           </span>
 
-          <div className="experience-card" data-tour-focus-block={entry.id === "nokia" ? "experience-card" : undefined}>
+          <div className="experience-card" data-tour-focus-block={`${entry.id === "nokia" ? "experience" : entry.id}-card`}>
             <div className="experience-card__brand">
               <ExperienceLogo kind={entry.logo} />
             </div>

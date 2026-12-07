@@ -1,8 +1,10 @@
 import { useEffect, useLayoutEffect, useRef, useState, type RefObject } from "react";
-import { TOUR_COUNTDOWN_START_SECONDS } from "../tour-config";
+
+/** `elapsed` is the time spent on stop `stopId`, kept across pauses and remounts. */
+export interface TourProgressClock { stopId: string; elapsed: number }
 
 interface TourProgressProps {
-  clock: RefObject<{ stopId: string; elapsed: number; countdownElapsed: number }>;
+  clock: RefObject<TourProgressClock>;
   stops: { id: string; title: string; estimatedMs: number; filter: string }[];
   stopIndex: number;
   frozen: boolean;
@@ -14,9 +16,15 @@ interface TourProgressProps {
 export function TourProgress({ clock, stops, stopIndex, frozen, complete, reducedMotion, onNavigate }: TourProgressProps) {
   const fill = useRef<HTMLElement>(null);
   const animation = useRef<Animation | null>(null);
-  const [secondsLeft, setSecondsLeft] = useState(() => Math.max(1,
-    Math.floor(TOUR_COUNTDOWN_START_SECONDS - clock.current.countdownElapsed / 1000)));
   const stop = stops[stopIndex];
+  // What is left of this stop plus the measured length of every stop after it, so Back, Next and the
+  // progress dots keep the countdown true.
+  const readSecondsLeft = () => {
+    const spentMs = Math.min(stop.estimatedMs, Number(animation.current?.currentTime ?? clock.current.elapsed));
+    const laterMs = stops.slice(stopIndex + 1).reduce((sum, item) => sum + item.estimatedMs, 0);
+    return Math.max(1, Math.floor((laterMs + stop.estimatedMs - spentMs) / 1000));
+  };
+  const [secondsLeft, setSecondsLeft] = useState(readSecondsLeft);
   useLayoutEffect(() => {
     if (clock.current.stopId !== stop.id) {
       clock.current.stopId = stop.id;
@@ -35,26 +43,14 @@ export function TourProgress({ clock, stops, stopIndex, frozen, complete, reduce
   useEffect(() => {
     if (frozen) animation.current?.pause(); else animation.current?.play();
   }, [frozen, stop.id]);
-  // One clock spans every stop; section estimates only drive the progress dots.
-  useEffect(() => {
+  // Before paint, so a remount never shows a stale number.
+  useLayoutEffect(() => {
     if (complete) return;
-    const alreadyElapsed = clock.current.countdownElapsed;
-    const startedAt = performance.now();
-    let timer = 0;
-    const tick = () => {
-      const elapsed = alreadyElapsed + (frozen ? 0 : performance.now() - startedAt);
-      const remainingMs = Math.max(0, TOUR_COUNTDOWN_START_SECONDS * 1000 - elapsed);
-      const remaining = Math.max(1, Math.floor(remainingMs / 1000));
-      setSecondsLeft(remaining);
-      // Tick when the remaining time crosses its next whole-second boundary.
-      if (!frozen && remaining > 1) timer = window.setTimeout(tick, Math.max(1, remainingMs % 1000));
-    };
-    tick();
-    return () => {
-      window.clearTimeout(timer);
-      if (!frozen) clock.current.countdownElapsed = alreadyElapsed + performance.now() - startedAt;
-    };
-  }, [clock, frozen, complete]);
+    setSecondsLeft(readSecondsLeft());
+    if (frozen) return;
+    const timer = window.setInterval(() => setSecondsLeft(readSecondsLeft()), 200);
+    return () => window.clearInterval(timer);
+  }, [frozen, complete, stopIndex, stops]);
   const remaining = complete ? 0 : secondsLeft;
   return <div className="guided-tour__progress">
     <nav className="guided-tour__dots" aria-label="Tour progress">

@@ -96,7 +96,11 @@ export function TourDemo({ source, active, paused, hidden, reducedMotion, stageR
     if (!stage || !video) return [{ opacity: 0 }, { opacity: 1 }];
     const bounds = stage.getBoundingClientRect();
     const player = video.getBoundingClientRect();
-    const coversPlayer = getComputedStyle(video).objectFit === "cover";
+    const videoStyle = getComputedStyle(video);
+    const coversPlayer = videoStyle.objectFit === "cover";
+    // How far down the frame the cover crop is anchored (object-position's vertical share).
+    const anchorY = Number.parseFloat(videoStyle.objectPosition.split(" ")[1] ?? "") / 100;
+    const cropAnchor = Number.isFinite(anchorY) ? anchorY : 1;
     const aspect = video.videoWidth / video.videoHeight || 2940 / 1524;
     const width = coversPlayer ? player.width : Math.min(player.width, player.height * aspect);
     const height = coversPlayer ? player.height : width / aspect;
@@ -111,7 +115,7 @@ export function TourDemo({ source, active, paused, hidden, reducedMotion, stageR
     const cropWidth = coversPlayer ? origin.width / scale : width;
     const cropHeight = coversPlayer ? origin.height / scale : height;
     const cropLeft = left + (width - cropWidth) / 2;
-    const cropTop = top + height - cropHeight;
+    const cropTop = top + (height - cropHeight) * cropAnchor;
     return [
       { transform: `translate(${origin.left - bounds.left - cropLeft * scale}px, ${origin.top - bounds.top - cropTop * scale}px) scale(${scale})`,
         clipPath: `inset(${cropTop}px ${Math.max(0, bounds.width - cropLeft - cropWidth)}px ${Math.max(0, bounds.height - cropTop - cropHeight)}px ${cropLeft}px round ${12 / scale}px)` },
