@@ -3693,6 +3693,7 @@ button:disabled {
   position: relative;
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 11px;
   height: 41px;
   padding: 0 15px;
@@ -6124,6 +6125,7 @@ main {
 }
 
 .projects-feature__actions {
+  gap: 8px;
   font-size: clamp(10px, 0.95vw, 15px);
 }
 

@@ -1,4 +1,4 @@
-import { ArrowUpRight, Moon, Sun } from "lucide-react";
+import { Moon, Sun } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { GITHUB_URL, LINKEDIN_PROFILE_URL } from "../contact-links";
 import {
@@ -110,10 +110,10 @@ export function PortfolioHeader({ activeView, onViewLink }: {
         </nav>
         <div className="portfolio-header__social-links">
           <a href={GITHUB_URL}>
-            GitHub<ArrowUpRight size={14} strokeWidth={1.5} aria-hidden="true" />
+            GitHub
           </a>
           <a href={LINKEDIN_PROFILE_URL}>
-            LinkedIn<ArrowUpRight size={14} strokeWidth={1.5} aria-hidden="true" />
+            LinkedIn
           </a>
         </div>
       </div>

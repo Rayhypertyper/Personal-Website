@@ -23,6 +23,8 @@ html[data-projects-page="true"] .search-panel {
   position: relative;
   z-index: 1;
   translate: 0 -16px;
+  /* Keeps its space so the layout is unchanged, but the line no longer cuts across the AirCAD video. */
+  visibility: hidden;
 }
 
 .projects-showcase .projects-feature--aircad {
@@ -123,7 +125,8 @@ html[data-theme="dark"] .aircad-recognition {
 
 .aircad-doodle--axes {
   top: 52%;
-  left: -12px;
+  /* Sits fully in the left gutter so it never slides behind the tech chips. */
+  left: -62px;
   width: 54px;
   color: #229d9a;
   transform: rotate(6deg);
@@ -151,7 +154,7 @@ html[data-theme="dark"] .aircad-recognition {
   .aircad-doodle--sun { width: 40px; }
   .aircad-doodle--cube { right: -10px; width: 64px; }
   .aircad-doodle--keycap { top: 12px; width: 60px; }
-  .aircad-doodle--axes { left: -18px; width: 40px; }
+  .aircad-doodle--axes { left: -48px; width: 40px; }
 }
 
 @media (max-width: 1180px) {
@@ -180,7 +183,7 @@ html[data-theme="dark"] .aircad-recognition {
   .aircad-doodle--sun { left: 10%; width: 40px; }
   .aircad-doodle--cube { top: 62%; right: -8px; left: auto; width: 64px; }
   .aircad-doodle--keycap { top: -10px; right: 4%; left: auto; width: 60px; }
-  .aircad-doodle--axes { top: 21%; left: -6px; width: 28px; }
+  .aircad-doodle--axes { top: 21%; left: -24px; width: 22px; }
 }
 
 @media (max-width: 639px) {
@@ -200,5 +203,5 @@ html[data-theme="dark"] .aircad-recognition {
     width: 54px;
   }
 
-  .aircad-doodle--axes { left: -8px; width: 26px; }
+  .aircad-doodle--axes { left: -24px; width: 22px; }
 }

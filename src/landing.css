@@ -218,6 +218,13 @@ html:has(.guided-tour-video--standalone) {
   gap: 20px;
   justify-self: end;
 }
+/* An invisible pad around each link makes it easy to hit; the 10px sides meet in the 20px gap. */
+.portfolio-header__social-links a { position: relative; }
+.portfolio-header__social-links a::after {
+  content: "";
+  position: absolute;
+  inset: -10px;
+}
 .portfolio-header__mark {
   position: relative;
   display: grid;
@@ -536,7 +543,7 @@ html[data-tour-implementation="overhaul"] #results[data-active-tour-stop] .landi
   .landing-hero__lead { white-space: nowrap; }
 }
 
-.landing-hero__actions { display: flex; flex-wrap: wrap; gap: 12px; margin-block-start: clamp(12px, 4.5dvh, 40px); }
+.landing-hero__actions { display: flex; flex-wrap: wrap; gap: 6px; margin-block-start: clamp(12px, 4.5dvh, 40px); }
 
 .landing-button {
   min-height: 48px;
