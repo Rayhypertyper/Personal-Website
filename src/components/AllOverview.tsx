@@ -1,4 +1,4 @@
-import { ArrowUpRight, Play } from "lucide-react";
+import { ArrowDown, ArrowUpRight, Play } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { HOME_SECTION_IDS, VIEW_HREFS, type OnViewLink } from "../portfolio-navigation";
 import { ContactSection } from "./ContactSection";
@@ -77,7 +77,7 @@ export function AllOverview({
                 <div className="landing-hero__actions">
                   <a className="landing-button landing-button--primary" href={VIEW_HREFS.Projects}
                     onClick={(event) => onViewLink(event, "Projects")}>
-                    View My Work
+                    View My Work<ArrowDown size={14} strokeWidth={1.5} aria-hidden="true" />
                   </a>
                   <button className="landing-button landing-button--quiet" type="button" data-tour-entry data-tour-cta="hero"
                     aria-label={tourCompleted ? "Replay the quick tour" : undefined} onClick={onTourStart}>

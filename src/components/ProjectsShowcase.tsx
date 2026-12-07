@@ -1,4 +1,5 @@
 import {
+  ArrowRight,
   Box,
   Code2,
   ExternalLink,
@@ -49,7 +50,7 @@ export function ProjectsShowcase({ previewsSuspended }: { previewsSuspended: boo
               aria-label="View Project: Invisiboard"
             >
               <span className="projects-green-arrow" aria-hidden="true" />
-              View Project
+              View Project <ArrowRight size={16} aria-hidden="true" />
             </a>
             <a
               href="https://github.com/Rayhypertyper/Invisible-Keyboard"
@@ -140,7 +141,7 @@ export function ProjectsShowcase({ previewsSuspended }: { previewsSuspended: boo
               className="projects-feature__button"
               aria-label="View Project: AirCAD"
             >
-              View Project
+              View Project <ArrowRight size={16} aria-hidden="true" />
             </a>
             <a
               href="https://devpost.com/software/aircad"
