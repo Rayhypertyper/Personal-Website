@@ -530,18 +530,16 @@ html:has(.guided-tour-video--standalone) {
 }
 .landing-hero__lead {
   margin-block-start: clamp(14px, 4.5dvh, 36px);
-  font-size: var(--hero-lead-size);
+  /* The line is about 22em wide; the cqi cap shrinks it to fit the column instead of wrapping. */
+  font-size: min(var(--hero-lead-size), 4.45cqi);
+  white-space: nowrap;
 }
-/* Both roles stay on one row while the tour types them; its block layout would otherwise stack them. */
+/* All three roles stay on one row while the tour types them; its block layout would otherwise stack them. */
 html[data-tour-implementation="overhaul"] #results[data-active-tour-stop] .landing-hero__lead .tour-page-text.tour-page-text--inline {
   display: inline-grid;
   vertical-align: top;
 }
 .landing-hero__skills { font-size: max(0.8125rem, calc(var(--hero-lead-size) * 0.8)); }
-
-@container (inline-size >= 18rem) {
-  .landing-hero__lead { white-space: nowrap; }
-}
 
 .landing-hero__actions { display: flex; flex-wrap: wrap; gap: 6px; margin-block-start: clamp(12px, 4.5dvh, 40px); }
 

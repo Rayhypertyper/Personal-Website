@@ -64,6 +64,8 @@ export function AllOverview({
                     <TourPageText inline>SWE @ TiriVelo</TourPageText>
                     <span aria-hidden="true"> | </span>
                     <TourPageText inline>CS @ UWaterloo</TourPageText>
+                    <span aria-hidden="true"> | </span>
+                    <TourPageText inline>Prev @ Nokia</TourPageText>
                   </p>
                   <div className="landing-hero__skills">
                     <p className="m-0">I build:</p>
