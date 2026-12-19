@@ -15,6 +15,7 @@ import {
   type ReactNode,
 } from "react";
 import { ContactDoodles } from "./ContactDoodles";
+import { submitContactMessage, type ContactSubmissionPayload } from "../contact-delivery";
 import {
   CONTACT_EMAIL,
   GITHUB_URL,
@@ -33,7 +34,6 @@ interface OrbitDefinition {
 }
 
 const ORBIT_PHASE_STEP = (Math.PI * 2) / 5;
-const FORMSPREE_ENDPOINT = "https://formspree.io/f/meajjnqy";
 const DEFAULT_CONTACT_MESSAGE = "Hi Ray, I'd love to connect and learn more about your work.";
 const CONTACT_NAME_STORAGE_KEY = "rayxu-contact-name";
 
@@ -289,12 +289,6 @@ interface DumpLetter {
   startY: number;
   emittedAt: number | null;
   done: boolean;
-}
-
-interface ContactSubmissionPayload {
-  name: string;
-  email: string;
-  message: string;
 }
 
 type SmokeColor = readonly [number, number, number];
@@ -601,40 +595,6 @@ const getRocketDecelerationDuration = (distance: number) =>
   (Math.max(0, distance) / CONTACT_ROCKET_FLIGHT_CONFIG.flightSpeed) *
   CONTACT_ROCKET_FLIGHT_CONFIG.descentDecelerationScale *
   1000;
-
-const submitContactMessage = async (payload: ContactSubmissionPayload) => {
-  if (import.meta.env.DEV) return;
-
-  const formData = new FormData();
-  formData.set("name", payload.name);
-  formData.set("email", payload.email);
-  formData.set("message", payload.message);
-
-  const response = await fetch(FORMSPREE_ENDPOINT, {
-    method: "POST",
-    headers: {
-      Accept: "application/json",
-    },
-    body: formData,
-  });
-
-  const result = (await response.json().catch(() => null)) as {
-    error?: string;
-    errors?: Array<{ message?: string }>;
-  } | null;
-
-  if (!response.ok) {
-    const formspreeErrors = result?.errors
-      ?.map((error) => error.message)
-      .filter((message): message is string => Boolean(message))
-      .join(" ");
-
-    throw new Error(
-      formspreeErrors || result?.error || "Form submission failed.",
-    );
-  }
-
-};
 
 const traceIrregularSmokeBlob = (
   context: CanvasRenderingContext2D,
@@ -3868,7 +3828,7 @@ export function ContactSection({
     try {
       await Promise.all([
         startFlight(payload),
-        submitContactMessage(payload),
+        import.meta.env.DEV ? undefined : submitContactMessage(payload),
       ]);
       try {
         localStorage.setItem(CONTACT_NAME_STORAGE_KEY, name);

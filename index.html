@@ -42,7 +42,9 @@
       var latitude = (january < july ? -35 : 40) * radians;
       var height = Math.asin(Math.sin(latitude) * Math.sin(declination) +
         Math.cos(latitude) * Math.cos(declination) * Math.cos(hourAngle));
-      if (height < -10 * radians) document.documentElement.dataset.theme = "dark";
+      // The minimal page stays light at every hour.
+      var minimal = location.pathname.replace(/\/+$/, "") === "/minimal";
+      if (height < -10 * radians && !minimal) document.documentElement.dataset.theme = "dark";
     })();
   </script>
   <link rel="preload" href="/fonts/satoshi.woff2" as="font" type="font/woff2" crossorigin />

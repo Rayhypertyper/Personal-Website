@@ -1,0 +1,124 @@
+/* The portfolio/minimal switch (SiteModeToggle). It takes its ink from the bar it sits in. */
+.site-mode-toggle {
+  --track-width: 30px;
+  --track-height: 18px;
+  --knob-size: 10px;
+  --knob-inset: 3px;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-block-size: 44px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-size: 0.875rem;
+  font-weight: 650;
+  line-height: 1;
+  white-space: nowrap;
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.site-mode-toggle__track {
+  position: relative;
+  flex: none;
+  inline-size: var(--track-width);
+  block-size: var(--track-height);
+  border: 1.5px solid color-mix(in oklab, currentColor 45%, transparent);
+  border-radius: 999px;
+  transition: border-color 160ms ease-out, background-color 160ms ease-out;
+}
+
+.site-mode-toggle__knob {
+  position: absolute;
+  inset-block-start: calc((var(--track-height) - 3px - var(--knob-size)) / 2);
+  inset-inline-start: calc(var(--knob-inset) - 1.5px);
+  inline-size: var(--knob-size);
+  block-size: var(--knob-size);
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.site-mode-toggle[aria-checked="true"] .site-mode-toggle__track {
+  border-color: currentColor;
+  background: currentColor;
+}
+.site-mode-toggle[aria-checked="true"] .site-mode-toggle__knob {
+  inset-inline-start: auto;
+  inset-inline-end: calc(var(--knob-inset) - 1.5px);
+  background: var(--bg);
+}
+
+@media (hover: hover) {
+  .site-mode-toggle:hover .site-mode-toggle__track { border-color: currentColor; }
+}
+
+.site-mode-toggle:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 4px;
+  border-radius: var(--corner-radius);
+}
+
+@media (forced-colors: active) {
+  .site-mode-toggle__track { border-color: ButtonText; }
+  .site-mode-toggle__knob { background: ButtonText; }
+  .site-mode-toggle[aria-checked="true"] .site-mode-toggle__track { background: Highlight; border-color: Highlight; }
+  .site-mode-toggle[aria-checked="true"] .site-mode-toggle__knob { background: HighlightText; }
+}
+
+/* In the portfolio's nav, the switch follows GitHub and LinkedIn, and stays when they hide on phones. */
+.portfolio-header__end {
+  display: flex;
+  align-items: center;
+  gap: 36px;
+  justify-self: end;
+}
+@media (max-width: 46rem) {
+  .portfolio-header .portfolio-header__inner { grid-template-columns: auto minmax(0, 1fr) auto; }
+}
+/* On phones the nav needs the room, so the switch goes without its word. */
+@media (max-width: 28rem) {
+  .portfolio-header .site-mode-toggle__label {
+    position: absolute;
+    inline-size: 1px;
+    block-size: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  /* Room to hit, as the label no longer gives it. */
+  .portfolio-header .site-mode-toggle { min-inline-size: 44px; justify-content: center; }
+}
+/* The smallest phones keep the nav on one line by closing up; the switch keeps its 44px to hit. */
+@media (max-width: 23rem) {
+  .portfolio-header .portfolio-header__inner { gap: 8px; }
+  .portfolio-header .site-mode-toggle { position: relative; min-inline-size: 34px; }
+  .portfolio-header .site-mode-toggle::after { content: ""; position: absolute; inset: 0 -5px; }
+}
+
+/*
+ * Switching faces (site-mode.ts): the pages crossfade, and the switch, which sits in the same spot on
+ * both, slides its knob across and fills its track rather than fading between the two.
+ */
+:root[data-site-mode-transition] .site-mode-toggle__track { view-transition-name: site-mode-track; }
+:root[data-site-mode-transition] .site-mode-toggle__knob { view-transition-name: site-mode-knob; }
+
+:root[data-site-mode-transition]::view-transition-old(root),
+:root[data-site-mode-transition]::view-transition-new(root) {
+  animation-duration: 320ms;
+  animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+}
+:root[data-site-mode-transition]::view-transition-group(site-mode-knob),
+:root[data-site-mode-transition]::view-transition-group(site-mode-track) {
+  animation-duration: 260ms;
+  animation-timing-function: cubic-bezier(0.3, 0, 0, 1);
+}
+:root[data-site-mode-transition]::view-transition-old(site-mode-knob),
+:root[data-site-mode-transition]::view-transition-new(site-mode-knob),
+:root[data-site-mode-transition]::view-transition-old(site-mode-track),
+:root[data-site-mode-transition]::view-transition-new(site-mode-track) {
+  animation-duration: 200ms;
+}

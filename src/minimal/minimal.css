@@ -1,0 +1,126 @@
+/* The minimal page (MinimalSite): one narrow column of plain Arial, in the portfolio's colors. */
+/* It is always light, on the cream of the portfolio's hiring banner (its --accent-soft), edge to edge. */
+:root:has(.minimal-site) { --bg: var(--accent-soft); }
+.minimal-site {
+  min-block-size: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg);
+  color: var(--text);
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 1rem;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+.minimal-site__bar {
+  display: flex;
+  justify-content: flex-end;
+  align-items: center;
+  /* As tall as the portfolio's nav, so the toggle sits in the same spot on both faces. */
+  min-block-size: calc(var(--portfolio-nav-height) + env(safe-area-inset-top, 0px));
+  padding-block-start: env(safe-area-inset-top, 0px);
+}
+
+.minimal-site__main {
+  flex: 1;
+  box-sizing: border-box;
+  inline-size: 100%;
+  max-inline-size: calc(36rem + 2 * var(--portfolio-gutter));
+  margin-inline: auto;
+  padding-inline: max(var(--portfolio-gutter), env(safe-area-inset-left, 0px))
+    max(var(--portfolio-gutter), env(safe-area-inset-right, 0px));
+  padding-block: clamp(1.5rem, 9dvh, 6rem) clamp(3rem, 10dvh, 6rem);
+  outline: none;
+}
+
+.minimal-site h1 {
+  margin: 0;
+  font-size: 1.75rem;
+  font-weight: 700;
+  line-height: 1.15;
+}
+
+/* Each section's word heads its list. */
+.minimal-section { margin-block-start: 2rem; }
+.minimal-site h1 + .minimal-section { margin-block-start: 2.5rem; }
+
+.minimal-section h2 {
+  margin: 0 0 0.375rem;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: inherit;
+}
+
+.minimal-section ul,
+.minimal-site__footer ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.minimal-section li { text-wrap: pretty; }
+.minimal-section li + li { margin-block-start: 0.25rem; }
+/* The dash is a mark, not a word, so screen readers skip it. */
+.minimal-section li::before {
+  content: "- ";
+  content: "- " / "";
+}
+
+/* A place's logo sits on the line just before its name, kept together with it. */
+.minimal-org { white-space: nowrap; }
+.minimal-org img {
+  inline-size: auto;
+  block-size: 1.1em;
+  margin-inline-end: 0.3em;
+  vertical-align: -0.2em;
+}
+
+/* Lowercase throughout, the switch's word included; only the name keeps its capitals. */
+.minimal-site .site-mode-toggle__label { text-transform: lowercase; }
+
+.minimal-site a {
+  color: inherit;
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-decoration-color: color-mix(in oklab, currentColor 50%, transparent);
+  text-underline-offset: 0.22em;
+  transition: text-decoration-color 140ms ease-out;
+}
+@media (hover: hover) {
+  .minimal-site a:hover { text-decoration-color: var(--accent-strong); }
+}
+.minimal-site a:focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: 2px;
+  border-radius: 2px;
+}
+
+.minimal-site__footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.75rem 2rem;
+  margin-block-start: clamp(3.5rem, 11dvh, 6rem);
+  color: var(--muted);
+  font-size: 0.875rem;
+}
+.minimal-site__footer ul { display: flex; flex-wrap: wrap; gap: 0.5rem 1.5rem; }
+.minimal-site__footer a { color: var(--text); }
+.minimal-site__footer p { margin: 0; }
+
+/* On arrival each block rises into place in turn. */
+@media (prefers-reduced-motion: no-preference) {
+  .minimal-site__main > * {
+    animation: minimal-rise 520ms cubic-bezier(0.2, 0, 0, 1) both;
+  }
+  .minimal-site__main > :nth-child(2) { animation-delay: 60ms; }
+  .minimal-site__main > :nth-child(3) { animation-delay: 120ms; }
+  .minimal-site__main > :nth-child(4) { animation-delay: 180ms; }
+  .minimal-site__main > :nth-child(5) { animation-delay: 240ms; }
+  .minimal-site__main > :nth-child(6) { animation-delay: 300ms; }
+}
+
+@keyframes minimal-rise {
+  from { opacity: 0; transform: translateY(6px); }
+}

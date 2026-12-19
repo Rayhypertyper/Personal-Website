@@ -1,0 +1,690 @@
+/* Standalone concept page. Typefaces are shared with the existing portfolio. */
+:root {
+  --paper: #fffefa;
+  --ink: #121f32;
+  --copy: #344355;
+  --secondary: #536374;
+  --rule: #dfe3e4;
+  --well: #f1f4f4;
+  --sky: #a2d8ff;
+  --soft-sky: #e2f3ff;
+  --focus: #1260ba;
+  --pad: 8.25vw;
+  --nav: clamp(4.5rem, 6.5vw, 6rem);
+  --measure: 78rem;
+  font-synthesis: none;
+  color-scheme: light;
+  scroll-padding-top: var(--nav);
+  -webkit-font-smoothing: antialiased;
+}
+:root[data-theme=dark] {
+  --paper: #101b2b;
+  --ink: #f5f7fa;
+  --copy: #d0dded;
+  --secondary: #a9bbd1;
+  --rule: #304154;
+  --well: #1d3045;
+  --sky: #081640;
+  --soft-sky: #162842;
+  --focus: #efb24c;
+}
+
+* { box-sizing: border-box }
+body, h1, h2, h3, p, button, dialog, figure { margin: 0 }
+body { color: var(--ink); background: var(--paper); font: 500 1rem/1.55 var(--font-body) }
+a { color: inherit; text-decoration: none }
+button { padding: 0; cursor: pointer; border: 0; background: none; color: inherit; font: inherit }
+button:disabled { opacity: .35; cursor: default }
+a, button { touch-action: manipulation; -webkit-tap-highlight-color: transparent; transition: transform .18s, color .18s, background-color .2s }
+a:focus-visible, button:focus-visible { border-radius: 5px; outline: 3px solid var(--focus); outline-offset: 5px }
+button:not(:disabled):active, .action:active { transform: translateY(1px) scale(.98) }
+img, svg { display: block }
+svg { flex: none }
+h1, h2 { font-family: var(--font-display); font-weight: 400; line-height: 1.08; letter-spacing: -.045em }
+h2 { font-size: clamp(2.5rem, 3.55vw, 3.5rem) }
+.wrap { width: min(var(--measure), 100% - var(--pad) * 2); margin-inline: auto }
+.skip { position: fixed; top: -10rem; padding: .75rem 1rem; background: var(--paper); z-index: 5 }
+.skip:focus-visible { top: 1rem; left: 1rem }
+::selection { background: #ffda9d; color: #162739 }
+
+/* Navigation */
+.page-header {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 3;
+  transition: background .25s, box-shadow .25s, color .25s;
+}
+.page-header[data-raised=true] {
+  background-color: color-mix(in srgb, var(--soft-sky) 85%, transparent);
+  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(18px);
+  box-shadow: 0 1px 0 color-mix(in srgb, var(--ink) 10%, transparent);
+}
+.page-header[data-submerged=true] {
+  --paper: #102c48;
+  --soft-sky: #0b2a48;
+  --rule: #bfd5ec40;
+  --ink: #f7fcff;
+  --focus: #ffde92;
+  color: var(--ink);
+}
+.nav-content { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; height: var(--nav) }
+.wordmark { display: inline-flex; align-items: center; gap: .625rem; justify-self: start; font-size: 1.4rem; letter-spacing: -.055em; font-weight: 850 }
+.wordmark img, .back img { width: 2.125rem; transition: transform .25s }
+.wordmark:hover img, .back:hover img { transform: rotate(-10deg) translateY(-4px) }
+[data-theme=dark] .wordmark img, [data-submerged=true] .wordmark img, .back img { filter: drop-shadow(0 0 1px #b4cef2) }
+nav, .nav-end, .socials, .hero-actions, .contact-actions, .footer-links, .footer-links > div { display: flex; align-items: center }
+nav { gap: clamp(1.7rem, 3.2vw, 3.5rem) }
+nav a { position: relative; font-weight: 650; font-size: 1rem; padding-block: .625rem }
+nav a::after {
+  content: ""; position: absolute; background: currentColor; height: 2px;
+  border-radius: 1px; inset: auto 0 .36rem; transform: scaleX(0); transform-origin: 0 0; transition: transform .22s;
+}
+nav a:is(:hover,[aria-current])::after { transform: scaleX(1) }
+.nav-end { justify-self: end; gap: 1.125rem }
+/* The original summer branches run behind the social links on desktops. */
+@media (min-width: 52.01rem) {
+  .page-header[data-raised=false] .nav-end {
+    position: relative; isolation: isolate;
+  }
+  .page-header[data-raised=false] .nav-end::before {
+    content: ""; position: absolute; inset: 0 -.5rem; z-index: -1; border-radius: 2rem;
+    background: #edf9ffc9; box-shadow: inset 0 0 0 1px #ffffff6b;
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  }
+  [data-theme=dark] .page-header[data-raised=false] .nav-end::before {
+    background: #091940bd; box-shadow: inset 0 0 0 1px #b9d8ff42;
+  }
+}
+.socials { gap: .2rem }
+.socials :is(a, button), .theme, .nav-toggle { display: grid; place-items: center; min-height: 2.75rem }
+.socials :is(a, button) { width: 2.6rem }
+.socials :is(a, button):hover { transform: translateY(-3px) }
+[data-theme=dark] .socials img, [data-submerged=true] .socials img { filter: drop-shadow(0 0 1px #b4cef2) }
+.socials a span { background: currentColor; width: 1.4rem; aspect-ratio: 1 }
+.socials .github { mask: url(./art/github.svg) center / contain no-repeat }
+.socials .linkedin { mask: url(./art/linkedin.svg) center / 90% no-repeat }
+.socials::after { content: ""; display: block; width: 1px; height: 20px; background: currentColor; opacity: .24; margin-left: .55rem }
+.nav-toggle { display: none }
+.sky-switch {
+  display: block; position: relative; width: 3.6rem; height: 1.875rem; overflow: hidden;
+  background: #61b5f1; border-radius: 40px; box-shadow: inset 0 1.5px 4px #134e8638, 0 1px 0 #ffffff9c;
+  border: 1.5px solid #213850b0; transition: background-color .3s;
+}
+.sky-switch > span { position: absolute; transition: transform .38s, opacity .3s, background-color .3s }
+.sun-moon {
+  width: 1.23rem; aspect-ratio: 1; border-radius: 100%; left: .21rem; top: 50%; transform: translateY(-50%);
+  background: #ffe16d; box-shadow: inset 0 -2px #ffba47, 0 0 5px #fff29cb5; border: 1px solid #b77912;
+}
+.clouds { bottom: -.08rem; right: -.12rem; width: 1.75rem; height: 5px; background: white; box-shadow: -.5rem 1.5px 0 #c6eaff }
+.clouds::before, .clouds::after { content: ""; position: absolute; background: white; border-radius: 50% 50% 0 0; bottom: 0 }
+.clouds::before { right: .22rem; width: .93rem; height: .96rem }
+.clouds::after { right: .95rem; width: .67rem; height: .55rem }
+.switch-stars { width: 2px; height: 2px; left: .6rem; top: .6rem; background: white; box-shadow: .4rem .5rem white, .75rem -.18rem white; opacity: 0 }
+.theme[aria-checked=true] .sky-switch { background: #304684; border-color: #abbfe1; box-shadow: inset 0 2px 3px #0005 }
+.theme[aria-checked=true] .sun-moon { transform: translate(1.73rem, -50%); background: #fff2c6; border-color: #fff4cd; box-shadow: 0 0 7px #fff9da70 }
+.theme[aria-checked=true] .sun-moon::after { content: ""; position: absolute; inset: -1px 5px 5px -1px; background: #304684; border-radius: 50% }
+.theme[aria-checked=true] .clouds { transform: translateY(120%); opacity: 0 }
+.theme[aria-checked=true] .switch-stars { opacity: 1 }
+
+/* Keep the panorama at full resolution. Only the pond and animated
+   wildlife use the lower-resolution pixel grid. */
+#preview { position: relative; isolation: isolate }
+.world { position: absolute; inset: 0; overflow: clip; z-index: -1; pointer-events: none; background: var(--sky) }
+.landscape { position: absolute; inset: 0 0 auto; overflow: clip }
+.campus {
+  position: absolute;
+  right: -4px;
+  bottom: -1px;
+  transform: translate(var(--scene-pan, 0px), var(--scene-lift, 0px));
+}
+.cloud-drift { transform: translateY(var(--cloud-shift, 0px)) }
+.title-depth-plane {
+  --cloud-depth: url(./art/depth-cloud-day.png);
+  --depth-width: 100.17%;
+  --depth-art-size: var(--depth-art-height);
+  --depth-bottom: 0px;
+  position: absolute;
+  inset: auto 0 0;
+  height: var(--depth-height);
+  /* The surname sits in front of the mountains and behind the drifting clouds. */
+  mask-image: linear-gradient(white, white), var(--cloud-depth);
+  mask-size: 100% 100%, var(--depth-width) var(--depth-art-size);
+  mask-position: 0 0, right 0 bottom calc(var(--depth-bottom) - var(--cloud-shift, 0px));
+  mask-composite: subtract;
+  mask-repeat: no-repeat;
+}
+[data-scene-light=night] .title-depth-plane {
+  --cloud-depth: url(./art/depth-cloud-night.png);
+  --depth-width: 100%;
+  --depth-art-size: calc(var(--depth-art-height) * 1.0075);
+  --depth-bottom: calc(var(--depth-art-height) * -.00525);
+}
+.depth-mask-source { display: none }
+.title-depth-plane:not([data-aligned]) .title-depth-ink { visibility: hidden }
+.title-depth-ink {
+  position: absolute;
+  white-space: nowrap;
+  transform-origin: 0 0;
+  /* Keep the live heading fixed when the campus follows the pointer or scroll. */
+  translate: calc(-1 * var(--scene-pan, 0px)) calc(-1 * var(--scene-lift, 0px));
+}
+.title-depth-ink > span, .depth-ready .title-depth-source { color: transparent }
+.campus img, .distant-sky, .cloud-drift { position: absolute; inset: 0; width: 100%; height: 100%; max-width: none }
+[data-scene-light=day] [data-art-light=night], [data-scene-light=night] [data-art-light=day] {
+  visibility: hidden;
+}
+.tall-sky { background: linear-gradient(#90cfff, var(--sky) 52%) }
+[data-theme=dark] .tall-sky { background: linear-gradient(#050f30, var(--sky) 52%) }
+.tall-sky :is(.panorama, .cloud-drift img) { mask-image: linear-gradient(transparent, black 7%) }
+.campus .foreground { position: absolute; inset: 0; width: 100%; height: 100% }
+/* The painted panoramas differ by ~3px across and ~6px vertically at
+   source size. Register them around the cloud line; keep the buildings
+   and foreground on their shared grid and leave scroll transforms free. */
+.campus :is(.panorama, .cloud-drift img, .foothills) {
+  transform-origin: right 30%;
+  scale: 1.0017 1;
+}
+.campus :is(.panorama, .cloud-drift img)[data-art-light=night] { scale: 1 1.0075 }
+/* Blend in the distant hillside from the second day illustration just
+   where the first illustration's treeline abruptly stopped. */
+.foothills {
+  mask-image: linear-gradient(90deg, black 41%, transparent 46%),
+    linear-gradient(transparent 39%, black 48% 85%, transparent 93%);
+  mask-composite: intersect;
+}
+.distant-sky {
+  /* Leave the moon stationary while the clouds move behind the foreground. */
+  mask-image: linear-gradient(90deg, black 70%, transparent 78%),
+    linear-gradient(black 42%, transparent 46%);
+  mask-composite: intersect;
+}
+/* Move the existing crescent out from behind the high branches. */
+.campus .moon-gap {
+  left: -7%;
+  mask-image: radial-gradient(ellipse 3.7% 8.6% at 88% 13.7%, black 55%, transparent);
+}
+.campus .moon {
+  left: -25.4%; top: -2%;
+  mask-image: radial-gradient(ellipse 4% 9% at 81% 13.7%, black 49%, transparent);
+}
+@media (min-width: 52.01rem) {
+  .campus .moon { left: -28.5%; top: 2.8% }
+}
+/* Keep the buildings on the moving panorama. Blend their edges into the
+   tree crowns and use the same placement for both lighting conditions. */
+.campus .atrium, .campus .hall {
+  mask-composite: intersect;
+  filter: saturate(.88) contrast(.93);
+}
+[data-theme=dark] .campus :is(.atrium, .hall) { filter: saturate(.85) brightness(1.08) }
+.campus .atrium {
+  inset: 53% auto auto 44.5%; width: 18%; height: 26%;
+  mask-image: linear-gradient(90deg, transparent, black 8.5% 91%, transparent 99%),
+    linear-gradient(transparent 3%, black 9% 77%, transparent 91%);
+}
+/* Coordinates in the 1923 × 818 panorama. The tower occupies the left
+   half of each detail sheet, with the two low halls stacked on the right. */
+.campus .hall {
+  position: absolute; overflow: hidden;
+  left: calc(var(--x) / 1923 * 100%); top: calc(var(--y) / 818 * 100%);
+  width: calc(var(--w) / 1923 * 100%); height: calc(var(--h) / 818 * 100%);
+}
+.west-hall img, .east-hall img { width: 200%; height: 200%; left: -100% }
+.campus .east-hall img { top: -100% }
+.campus .library img { width: 200% }
+.campus .west-hall {
+  --x: 1168; --y: 445; --w: 214; --h: 109;
+  /* Leave the path lamp visible at the lower right. */
+  mask-image: linear-gradient(90deg, transparent 7%, black 17% 78%, transparent 94%),
+    linear-gradient(transparent 2%, black 10% 82%, transparent 98%),
+    linear-gradient(145deg, black 70%, transparent 79%);
+}
+.campus .library {
+  --x: 1329; --y: 350; --w: 240; --h: 204;
+  /* Follow the silhouette of the rooftop vents to preserve the original sky. */
+  clip-path: polygon(0 73%, 17.5% 65%, 17.5% 14.8%, 35% 14.8%, 35% 9.6%,
+    42.3% 9.6%, 42.3% 8.7%, 45.6% 8.7%, 45.6% 9.6%, 48% 9.6%, 48% 12%,
+    48.7% 12%, 48.7% 10%, 49.8% 10%, 49.8% 6.2%, 58.3% 6.2%, 63.1% 6.6%,
+    63.1% 10.8%, 68.5% 10.8%, 68.5% 14.8%, 85.5% 15.5%, 85.5% 65%,
+    100% 73%, 100% 100%, 0 100%);
+  mask-image: linear-gradient(90deg, transparent 1.5%, black 7% 92%, transparent 99%),
+    linear-gradient(black 92%, transparent 99%);
+}
+.campus .east-hall {
+  --x: 1685; --y: 460; --w: 243; --h: 119;
+  mask-image: linear-gradient(90deg, transparent, black 5%),
+    linear-gradient(transparent, black 8% 84%, transparent 98%);
+}
+.world canvas { position: absolute; display: block; image-rendering: pixelated; width: 100%; top: 0; left: 0 }
+.world .tree {
+  inset: auto 0 calc(154 / 818 * 100%) auto;
+  width: calc(608 / 1923 * 100% * var(--tree-scale, 1));
+  height: calc(824 / 818 * 100% * var(--tree-scale, 1));
+  image-rendering: auto;
+}
+.world .terrain-layer { height: 100% }
+.world .life-layer { position: fixed }
+.hero { position: relative; overflow: clip }
+.hero-wrap {
+  --title-size: clamp(6.5rem, 12.25vw, 12rem);
+  --title-scale: 1.725;
+  --title-grow-x: 1.05;
+  --title-grow-y: 1.05;
+  position: relative;
+  display: flex;
+  align-items: center;
+  min-height: clamp(33rem, 43.25vw, 49rem);
+  padding-block: calc(var(--nav) + 2rem) 4.25rem;
+}
+.intro { position: relative; z-index: 1; pointer-events: none }
+.intro > * { pointer-events: auto }
+.intro h1 {
+  font-size: var(--title-size);
+  /* The display face ships regular only; allow a bold rendering just for the hero. */
+  font-weight: 700;
+  font-synthesis: weight;
+  margin: .075em 0 .18em -.04em;
+  letter-spacing: -.058em;
+  word-spacing: .04em;
+  line-height: 1.06;
+}
+.intro h1 > span {
+  display: inline-block;
+  /* Scale the painted letters around their lower-left without reflowing the hero. */
+  transform: scale(var(--title-visual-x, calc(var(--title-scale) * var(--title-grow-x))),
+    var(--title-visual-y, calc(var(--title-scale) * var(--title-grow-y))));
+  transform-origin: .022em 1.134em;
+}
+.hero-title-run, .title-depth-ink { filter: url(#hero-title-weight) }
+.short-copy { display: none }
+.hero-credentials {
+  --org-size: clamp(1rem, 1.53vw, 1.4rem);
+  display: flex;
+  gap: clamp(1.25rem, 2.5vw, 2.75rem);
+  font-size: max(.8125rem, calc(.8 * var(--org-size)));
+  line-height: 1.25;
+  letter-spacing: -.015em;
+}
+.hero-credentials > span {
+  display: grid;
+  justify-items: start;
+  gap: .2em;
+  color: var(--copy);
+  font-weight: 600;
+}
+.hero-credentials a {
+  display: inline-flex;
+  align-items: center;
+  gap: .3em;
+  color: var(--ink);
+  font-size: var(--org-size);
+  font-weight: 750;
+}
+.hero-credentials img { height: 1em; width: auto }
+/* Clip just the detached corners below the shield, preserving the outline. */
+.waterloo-credential-logo {
+  clip-path: polygon(0 0, 100% 0, 100% 76%, 66% 100%, 34% 100%, 0 76%);
+}
+.hero-credentials a:hover, .footer-links a:hover, .viewer-links a:hover, .job-header a:hover { text-decoration: underline; text-decoration-thickness: 1px; text-underline-offset: .22em }
+.hero-actions { margin-top: clamp(1.5rem, 2.3vw, 2.3rem); gap: 2rem }
+.action, .play-tour, .section-link, .back { display: inline-flex; align-items: center; justify-content: center; gap: .7rem; font-weight: 700; letter-spacing: -.01em }
+.action { background: var(--ink); color: var(--paper); border-radius: 100px; padding: 0 1.5rem; min-height: 3.25rem; gap: .95rem }
+.action svg, .section-link svg, .back svg { width: 1.15em; height: 1.15em; stroke-width: 2; transition: transform .2s }
+.action:hover { transform: translateY(-2px); background: #274365 }
+[data-theme=dark] .action:hover { background: #cfe7ff }
+.hero-actions .action:hover svg { transform: translateY(3px) }
+.play-tour { min-height: 3rem; gap: .6rem }
+.play-tour span { display: grid; place-items: center; width: 1.65rem; aspect-ratio: 1; padding-left: 1.5px; border-radius: 50%; border: 1.65px solid; transition: background-color .2s, color .2s, transform .2s }
+.play-tour:hover span { background: var(--ink); border-color: var(--ink); color: var(--paper); transform: scale(1.07) }
+.flight {
+  position: absolute;
+  /* Put the trail beside the title's scaled ink, not over its letters. */
+  left: calc(var(--title-size) * var(--title-scale) * var(--title-grow-x) * 2.85 - 11.6% + 1rem);
+  top: 21%;
+  width: 22%;
+  color: #2c4a67;
+}
+[data-theme=dark] .flight { color: #ebf6ff }
+.flight svg { width: 100%; opacity: .67 }
+@media (min-width: 45.01rem) {
+  .flight svg path {
+    /* Shorten the decorative trail around its endpoint, leaving the plane and its motion alone. */
+    transform: scaleX(.36);
+    transform-box: view-box;
+    transform-origin: 83.77% 0;
+    vector-effect: non-scaling-stroke;
+    stroke-width: 1.15;
+    stroke-dasharray: 4 6;
+  }
+}
+.flight button { position: absolute; width: 28%; aspect-ratio: 1; top: -22%; left: 80%; display: grid; align-items: center; touch-action: manipulation }
+.flight img {
+  width: 100%;
+  /* At 15% along this oval the plane is centered on its button. Flying
+     backwards around it keeps the nose tangent, starting at the idle -17deg. */
+  offset-path: ellipse(66% 36% at 17.7% 18.6%);
+  offset-distance: 15%;
+  offset-rotate: reverse;
+}
+@media (prefers-reduced-motion: no-preference) {
+  html { scroll-behavior: smooth }
+  .flight button { animation: bob 4s ease-in-out infinite }
+  .flight img.looping { animation: loop-flight 1.95s cubic-bezier(.26,0,.58,.68) }
+  @keyframes bob { 50% { transform: translateY(-5px) rotate(-3deg) } }
+  @keyframes loop-flight {
+    40% {
+      /* Match the exit and entry speeds at the crest, then glide back to rest. */
+      offset-distance: -25%;
+      animation-timing-function: cubic-bezier(.42,.32,.74,1);
+    }
+    to { offset-distance: -85% }
+  }
+}
+
+/* The illustrated shelf opens each project in place. The index keeps all six scannable. */
+.projects { padding-block: clamp(4.5rem, 6.5vw, 7.5rem) clamp(6.75rem, 10vw, 11rem) }
+.section-top, .job-header, .outro { display: flex; align-items: center; justify-content: space-between; gap: 1.5rem }
+.section-top { margin-bottom: clamp(1.6rem, 2.15vw, 2rem) }
+.section-link { min-height: 2.75rem; gap: .53rem; font-size: 1rem }
+.section-link:hover svg { transform: translateX(.22rem) }
+.work-grid { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: clamp(1.15rem, 2vw, 2rem) }
+.project { display: grid; text-align: left; align-items: center; grid-template-columns: 1fr auto; align-content: start }
+.cover { width: 100%; overflow: hidden; aspect-ratio: 1.82; display: block; background: var(--well); border-radius: clamp(.875rem, 1.3vw, 1.3rem); grid-column: 1/-1; margin-bottom: 1rem }
+.cover > span {
+  display: block; width: 100%; height: 100%; background: url(./art/projects.avif) center / 100% 303% no-repeat;
+  transition: transform .55s cubic-bezier(.21,.75,.36,1);
+}
+.cover .aircad { background-position-y: 0 }
+.cover .invisiboard { background-position-y: 100% }
+.work-title, h3 { font-size: clamp(1.42rem, 1.87vw, 1.8rem); letter-spacing: -.04em; font-weight: 760; line-height: 1.3 }
+.open-arrow { width: 1.4rem; height: 1.4rem; stroke-width: 1.9; transition: transform .2s }
+.summary { color: var(--copy); font-size: 1.05rem; line-height: 1.5; text-wrap: pretty }
+.work-grid .project { grid-template-rows: auto auto 1fr auto }
+.work-grid .summary { grid-area: 3 / 1 / auto / 3; padding: .33rem .5rem 0 0; align-self: start }
+.highlight { grid-area: 4 / 1 / auto / 3; display: flex; align-items: center; gap: .45rem; margin-top: .9rem; font-size: .91rem; color: var(--copy); font-weight: 650; letter-spacing: -.007em }
+.highlight svg { width: 1.05rem; height: 1.05rem; stroke-width: 1.8 }
+.project:is(:hover,:focus-visible) .open-arrow, .outro a:hover svg, .bio a:hover svg { transform: translate(2px,-2px) }
+.project:is(:hover,:focus-visible) .cover > span { transform: scale(1.055) }
+.work-list .project { grid-template-columns: 27% 1fr auto; gap: 1.25rem; padding: 1.5rem .25rem; border-top: 1px solid color-mix(in srgb, var(--ink) 18%, transparent) }
+.work-list .project:hover { background-color: color-mix(in srgb, var(--ink) 6%, transparent) }
+.work-list .project .cover { display: none }
+.work-list button { width: 100% }
+.source, .job-header a { display: inline-flex; align-items: center; gap: .4rem }
+.source svg, .job-header svg { width: 1.125rem; height: 1.125rem }
+
+/* Experience and about */
+.split { border-top: 1px solid var(--rule); display: grid; grid-template-columns: 32% 1fr; padding-block: clamp(3rem, 5.5vw, 6.25rem); gap: 1rem }
+.jobs article { display: grid; grid-template-columns: 3.25rem 1fr; gap: 1.35rem }
+.jobs article + article { margin-top: 2.5rem; padding-top: 2.5rem; border-top: 1px solid var(--rule) }
+.job-header { margin-bottom: .15rem }
+.company { display: grid; place-items: center; width: 100%; height: auto; aspect-ratio: 1; border-radius: 1rem; background: var(--well); align-self: start }
+.company img { width: auto; height: 54%; max-width: 80%; object-fit: contain }
+.job-header a svg { color: var(--secondary) }
+.job-header span, .stack { color: var(--secondary); font-size: .95rem; line-height: 1.6 }
+.jobs strong { font-size: 1.05rem; font-weight: 630 }
+.jobs p:not(.stack), .bio p, .outro p, .viewer-copy p:not(.stack) { color: var(--copy); line-height: 1.6; font-size: 1.075rem; text-wrap: pretty }
+.jobs p, .outro p { margin-top: .85rem; max-width: 60ch }
+.bio p { font-size: 1.25rem; max-width: 59ch; margin-bottom: 1.05rem }
+
+.split, #contact {
+  --ink: #f7fcff;
+  --copy: #e2f6ff;
+  --secondary: #cae7f3;
+  --paper: #0c2945;
+  --well: #e8f8ff;
+  --rule: #c6e7f241;
+  --focus: #ffde92;
+  color: var(--ink);
+}
+#experience { border-top: 0; padding-top: clamp(5.75rem, 9vw, 10rem) }
+#contact { padding-bottom: clamp(7rem, 10vw, 12rem) }
+#contact .action:hover { background: #cdeafe }
+
+.outro { border-top: 1px solid var(--rule); padding-block: clamp(4rem, 7.5vw, 8rem) }
+.outro h2 { font-size: clamp(4.25rem, 6.65vw, 6.5rem); margin-left: -.04em }
+.outro p { max-width: 38ch }
+.contact-actions { gap: 2rem }
+.footer-links { border-top: 1px solid color-mix(in srgb, var(--ink) 15%,transparent); padding-block: 1.75rem 2.125rem; justify-content: space-between; font-size: .94rem; font-weight: 650 }
+.footer-links > div { gap: 1.75rem; flex-wrap: wrap }
+.footer-links .back { gap: .45rem }
+
+/* The tour and individual case studies share the same dialog and navigation. */
+html:has(.viewer[open]) { overflow: hidden }
+.viewer {
+  padding: 0; margin: auto; border: 0; border-radius: 1.35rem;
+  color: var(--ink); background-color: var(--paper); width: min(46rem, 100% - 2rem);
+  max-height: 94dvh; max-width: none; overscroll-behavior: contain;
+  box-shadow: 0 28px 110px #03152547;
+}
+.viewer::backdrop { background: #09172b99; -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px) }
+.viewer-header, .viewer-links, .viewer-links > div, .viewer-links a { display: flex; align-items: center }
+.viewer-header {
+  position: sticky; top: 0; z-index: 1; background: var(--paper); padding: .5rem 1.1rem .5rem 1.75rem;
+  font-weight: 700; font-size: .975rem; font-variant-numeric: tabular-nums; gap: .5rem;
+}
+.viewer-header span { flex: 1 }
+.round-control, .projects-feature__preview-toggle { display: grid; place-items: center; border-radius: 50%; width: 2.65rem; height: 2.65rem; color: var(--ink); font-weight: 700; font-size: .95rem }
+.round-control svg { width: 1.25rem; height: 1.25rem }
+.round-control:hover:not(:disabled) { background: var(--well) }
+.timer { position: sticky; top: 3.625rem; z-index: 1; background: var(--rule); height: 4px }
+.timer span { background: #ed792f; display: block; height: 100%; transform-origin: left; animation: read 9.2s linear both }
+.timer .invisiboard { animation-duration: 11.5s }
+.timer[data-playing=false] span { animation-play-state: paused }
+@keyframes read { from { transform: scaleX(0) } to { transform: scaleX(1) } }
+.demo { position: relative; width: 100%; background: #0c1219; height: min(42dvh, 26rem, 58vw) }
+.demo a, .demo .loop, .demo img, .demo video { display: block; width: 100%; height: 100%; object-fit: contain }
+.demo a { background: #efefe8; cursor: zoom-in }
+.projects-feature__preview-toggle { position: absolute; bottom: .75rem; right: .75rem; background: #091522d9; color: #fff; border: 1px solid #ffffff55 }
+.projects-feature__preview-toggle:hover { background: #091522 }
+.viewer-copy { padding: 1.35rem 1.75rem 1.1rem }
+.viewer-copy h2 { font-size: 2.35rem }
+.viewer-copy p { margin-top: .6rem }
+.viewer-copy p:not(.stack) { font-size: 1.02rem; line-height: 1.45 }
+.viewer-copy p.result { color: var(--ink); font-weight: 670 }
+.viewer-links { padding: .8rem 1.75rem 1.1rem; gap: .75rem; justify-content: space-between; border-top: 1px solid var(--rule) }
+.viewer-links > div { gap: .45rem }
+.viewer-links > div:first-child { flex-wrap: wrap; gap: .25rem 1.4rem }
+.viewer-links a { font-size: .95rem; font-weight: 700; gap: .16rem; min-height: 2.5rem }
+.viewer-links a svg { width: 1rem; height: 1rem }
+.viewer-links .round-control { background: var(--well) }
+.viewer-links .round-control:last-child { background: var(--ink); color: var(--paper) }
+.viewer-links .round-control:hover:not(:disabled) { transform: translateY(-2px) }
+.viewer-links .round-control[aria-label=Finish] { width: auto; padding-inline: .95rem; border-radius: 4rem }
+@media (prefers-reduced-motion: no-preference) {
+  .viewer[open] { animation: appear .26s cubic-bezier(.17,.76,.22,1) both }
+  @keyframes appear { from { opacity: 0; transform: translateY(.75rem) } }
+}
+
+/* Keep the text above the skyline across breakpoints. */
+@media (min-width: 114rem) {
+  .hero-wrap { min-height: 42.55vw }
+}
+@media (min-width: 45.01rem) and (max-width: 52rem) {
+  .landscape { background: linear-gradient(#a2d8ff 30%, #cff0ff 70%, #d6f3fd 92%, #85b8cd) }
+  [data-theme=dark] .landscape { background: linear-gradient(#071335 38%, #0c1e53 76%, #21458a) }
+  .tall-sky :is(.panorama, .cloud-drift img) {
+    mask-image: linear-gradient(transparent, black 7%), linear-gradient(90deg, transparent, black 14%);
+    mask-composite: intersect;
+  }
+}
+/* Where the title starts close to the nav, limit the extra upward growth. */
+@media (max-width: 104rem) {
+  .hero-wrap { --title-grow-y: 1.012 }
+}
+@media (min-width: 88.75rem) and (max-width: 93rem) {
+  .hero-wrap { --title-grow-y: 1.024 }
+}
+@media (max-width: 100rem) {
+  .hero-wrap { --title-scale: 1.65 }
+}
+@media (max-width: 93rem) {
+  .hero-wrap { --title-scale: 1.62 }
+}
+@media (max-width: 85.375rem) {
+  .hero-wrap { --title-scale: 1.57 }
+}
+@media (max-width: 74rem) {
+  :root { --pad: 6.25vw }
+  .hero-wrap {
+    --title-size: 13vw;
+    --title-scale: 1.55;
+    min-height: clamp(29.5rem, 45vw, 34rem);
+  }
+  .flight { top: 22% }
+  .hero-actions { gap: 1.65rem }
+}
+@media (max-width: 62rem) {
+  :root { --pad: 5vw }
+  .hero-wrap { --title-grow-y: 1.04; padding-block: calc(var(--nav) + 2.25rem) 5.25rem }
+  .nav-content { grid-template-columns: 1fr auto 1fr }
+  .nav-end { gap: .65rem }
+  .socials :is(a, button) { width: 2.2rem }
+  .socials::after { margin-left: .25rem }
+  nav { gap: 2.5vw }
+  .flight { top: 24% }
+  .hero-actions { gap: 1.3rem; font-size: .97rem }
+  .action { min-height: 3rem; padding: 0 1.25rem }
+  .split { grid-template-columns: 27% 1fr }
+  .split h2 { font-size: 2.3rem }
+  .summary, .jobs p:not(.stack) { font-size: 1rem }
+  .contact-actions { gap: 1rem }
+}
+@media (max-width: 52rem) {
+  :root { --nav: 4.4rem }
+  .nav-content { display: flex; justify-content: space-between; position: relative }
+  nav { display: none }
+  .page-header[data-open=true] nav {
+    display: flex; position: absolute; inset: 100% calc(var(--pad) * -1) auto;
+    background-color: var(--paper); box-shadow: 0 10px 20px #13294212;
+    gap: 0; padding: .25rem var(--pad) 1.1rem; flex-direction: column; align-items: stretch;
+  }
+  nav a { padding-block: .9rem; border-top: 1px solid var(--rule); font-size: 1.125rem }
+  nav a::after { content: none }
+  nav a[aria-current] { color: var(--focus) }
+  .nav-toggle { display: grid; width: 2.75rem; margin-right: -.625rem }
+  .nav-toggle svg { width: 1.65rem; height: 1.65rem }
+  .socials :is(a, button) { width: 2.65rem }
+  .hero-wrap { min-height: 30rem }
+  .flight { top: 23% }
+  .work-grid { gap: .9rem }
+  .split { grid-template-columns: 1fr; gap: 2rem }
+  .jobs article { gap: 1.15rem }
+  .bio p { font-size: 1.125rem }
+  .outro { align-items: start; flex-direction: column }
+  .contact-actions { gap: 1.75rem }
+}
+@media (max-width: 45rem) {
+  :root { --pad: max(1.35rem, 6vw); --nav: 4.25rem }
+  .hero-wrap {
+    --title-size: min(23vw, 8.75rem);
+    --title-scale: 1.2;
+    --title-grow-x: 1.025;
+    --title-grow-y: 1.045;
+    padding-block: calc(var(--nav) + 2.2rem) calc(min(77.4vw, 28.2rem) + .6rem);
+    min-height: 0;
+  }
+  .intro { width: 100% }
+  .hero-credentials { --org-size: clamp(.875rem, 4.15vw, 1.125rem); gap: 5vw }
+  .intro h1 { line-height: 1.1; margin-block: .14em .2em }
+  .intro h1 > span { transform-origin: .022em 1.145em }
+  .hero-actions { margin-top: 1.4rem; gap: 1.45rem; font-size: .97rem }
+  .hero-actions .action { padding-inline: 1.15rem; gap: .67rem }
+  /* The heading spans the full row here. Let taps reach the plane above it. */
+  .flight { left: auto; right: 0; top: 9.5rem; width: 21%; transform: rotate(-12deg); z-index: 2; pointer-events: none }
+  .flight svg { opacity: 0 }
+  .flight button { width: 68%; left: 30%; top: -45%; pointer-events: auto }
+  .projects { padding-block: 3.45rem 5.8rem }
+  .section-top { gap: .5rem; margin-bottom: 1.15rem }
+  .section-top h2, .split h2 { font-size: clamp(1.9rem, 8.5vw, 2.6rem) }
+  .section-link { font-size: .95rem; gap: .4rem }
+  .work-grid { grid-template-columns: 1fr; gap: 2rem }
+  .work-grid .project { width: 100% }
+  .cover { margin-bottom: .9rem }
+  .work-title { font-size: 1.5rem }
+  .work-grid .summary { padding-top: .25rem }
+  .work-list .project { grid-template-columns: 1fr auto; gap: .35rem; padding: 1.1rem 0 }
+  .work-list .summary { grid-area: 2 / 1 / auto / 3 }
+  .work-list .source { font-size: .88rem; gap: .25rem }
+  .job-header { flex-wrap: wrap; gap: .3rem .8rem }
+  .job-header span, .jobs .stack { font-size: .85rem }
+  .jobs article { grid-template-columns: 2.4rem 1fr; column-gap: .9rem }
+  .company { border-radius: .55rem; margin-top: .2rem }
+  .jobs strong { font-size: 1rem }
+  .jobs article + article { margin-top: 1.85rem; padding-top: 1.85rem }
+  .outro { padding-block: 3.25rem }
+  .outro h2 { font-size: clamp(3.6rem,12vw,4.6rem) }
+  .footer-links { flex-direction: column; gap: 1.35rem; align-items: flex-start }
+  .footer-links > div { gap: .5rem 1.35rem }
+  .viewer { border-radius: 1.1rem }
+  .viewer-header { padding-left: 1.125rem; padding-right: .625rem }
+  .viewer-copy { padding: 1.15rem }
+  .viewer-copy h2 { font-size: 1.875rem }
+  .viewer-copy p:not(.stack), .viewer-copy .stack { font-size: .95rem }
+  .viewer-links { padding: .75rem 1.125rem; flex-wrap: wrap }
+  .viewer-links > div:first-child { gap: 0 .875rem }
+  .viewer-links a { font-size: .9rem }
+  .viewer-links > div:last-child { margin-left: auto }
+}
+@media (max-width: 42rem) {
+  .hero-wrap { --title-scale: 1.11 }
+}
+@media (max-width: 44rem) {
+  .hero-wrap { --title-grow-x: 1.018 }
+}
+@media (max-width: 39rem) {
+  .hero-wrap { --title-scale: 1.085; --title-grow-x: 1.017 }
+}
+@media (max-width: 31rem) {
+  .nav-end { gap: .9rem }
+  .wordmark { gap: .45rem; font-size: 1.23rem }
+  .wordmark img { width: 1.95rem }
+  .socials a, .socials::after { display: none }
+  .sky-switch { transform: scale(.92) }
+  .contact-actions { flex-wrap: wrap; gap: .5rem 1.25rem }
+}
+@media (max-width: 23.75rem) {
+  :root { --pad: 5vw }
+  .hero-wrap { padding-top: 5.75rem }
+  .hero-credentials { gap: 4vw }
+  .hero-actions { gap: 1rem; font-size: .875rem }
+  .hero-actions .action { padding-inline: 1rem }
+  .flight { top: 8.65rem }
+  .section-top .section-link { font-size: .85rem }
+  .jobs article { grid-template-columns: 2.1rem 1fr; gap: .7rem }
+}
+@media (max-width: 21.5rem) {
+  .wide-copy { display: none }
+  .short-copy { display: inline }
+}
+/* The desktop title uses the tighter of the width and height budgets.
+   Roomy windows keep the original treatment; shorter windows gain open
+   sky under the nav without reflowing the anchored heading or its actions. */
+@supports (transform: scale(tan(atan2(1px, 1px)))) {
+  @media (min-width: 45.01rem) {
+    .hero-wrap {
+      --title-desktop-width: max(calc(.6rem + 16vw), calc(36vw - 14.6rem), calc(56vw - 31.646rem));
+      --title-desktop-height: max(4rem, calc(38dvh - 2rem));
+      --title-desktop-limit: tan(atan2(min(var(--title-desktop-width), var(--title-desktop-height)),
+        var(--title-size)));
+      --title-visual-x: min(calc(var(--title-scale) * var(--title-grow-x)), var(--title-desktop-limit));
+      --title-visual-y: min(calc(var(--title-scale) * var(--title-grow-y)), var(--title-desktop-limit));
+    }
+  }
+}
+@supports not (transform: scale(tan(atan2(1px, 1px)))) {
+  @media (min-width: 45.01rem) and (max-width: 85rem),
+    (min-width: 45.01rem) and (max-height: 49rem) {
+    .hero-wrap {
+      --title-visual-x: calc(var(--title-scale) * .9);
+      --title-visual-y: var(--title-visual-x);
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition: none !important }
+  .flight button { display: none }
+  .flight { background: url(./art/flight.svg) right top/30% auto no-repeat }
+  .timer span { opacity: 0 }
+}

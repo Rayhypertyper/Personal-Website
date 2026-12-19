@@ -106,7 +106,7 @@ export function AllOverview({
                   <a href="/aircad/" translate="no">
                     <span data-shared="aircad">AirCAD</span>
                   </a>
-                  <span>CAD with gestures and a pen</span>
+                  <span>Build CAD using gestures or a pen</span>
                 </figcaption>
               </figure>
             </div>

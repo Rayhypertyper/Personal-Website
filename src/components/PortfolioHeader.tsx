@@ -6,6 +6,7 @@ import {
 } from "../portfolio-navigation";
 import type { FilterName } from "./FilterTabs";
 import { NavUnderline } from "./NavUnderline";
+import { SiteModeToggle } from "./SiteModeToggle";
 
 const links = [
   { view: "Projects", label: "Projects" },
@@ -108,13 +109,16 @@ export function PortfolioHeader({ activeView, onViewLink }: {
           ))}
           <NavUnderline current={current} />
         </nav>
-        <div className="portfolio-header__social-links">
-          <a href={GITHUB_URL}>
-            GitHub
-          </a>
-          <a href={LINKEDIN_PROFILE_URL}>
-            LinkedIn
-          </a>
+        <div className="portfolio-header__end">
+          <div className="portfolio-header__social-links">
+            <a href={GITHUB_URL}>
+              GitHub
+            </a>
+            <a href={LINKEDIN_PROFILE_URL}>
+              LinkedIn
+            </a>
+          </div>
+          <SiteModeToggle />
         </div>
       </div>
     </header>

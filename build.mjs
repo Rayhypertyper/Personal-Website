@@ -11,7 +11,7 @@ const server = resolve(dist, "server");
 const siteOrigin = (process.env.SITE_ORIGIN ?? "https://rayxu.dev").replace(/\/+$/, "");
 const routes = [
   {
-    path: "",
+    path: "original",
     title: "Ray Xu | Software Developer",
     description: "Ray Xu's software portfolio.",
   },
@@ -31,6 +31,11 @@ const routes = [
     path: "aircad",
     title: "AirCAD | Ray Xu",
     description: "AirCAD, a hand gesture and pen controlled CAD app by Ray Xu.",
+  },
+  {
+    path: "minimal",
+    title: "Ray Xu",
+    description: "What Ray Xu is doing currently, lately and usually.",
   },
 ];
 
@@ -60,6 +65,13 @@ for (const { path, title, description } of routes) {
   await mkdir(directory, { recursive: true });
   await writeFile(resolve(directory, "index.html"), html);
 }
+
+const illustrated = await readFile(resolve(dist, "client", "preview", "index.html"), "utf8");
+const homepage = illustrated
+  .replace(/^.*<meta name="robots".*\n/m, "")
+  .replace("<title>Ray Xu — Software Engineer · Design preview</title>",
+    `<title>Ray Xu | Software Engineer</title>\n    <link rel="canonical" href="${siteOrigin}/" />`);
+await writeFile(resolve(dist, "client", "index.html"), homepage);
 
 const worker = `
 const CONTACT_RECIPIENT = "your.email@example.com";

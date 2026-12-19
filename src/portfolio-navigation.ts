@@ -1,13 +1,15 @@
 import type { MouseEvent } from "react";
 import type { FilterName } from "./components/FilterTabs";
 
+const originalHome = "/original/";
+
 export const VIEW_HREFS: Readonly<Record<FilterName, string>> = {
-  All: "/",
-  Projects: "/#work",
-  Experience: "/#experience",
-  Contact: "/#contact",
-  About: "/#about",
-  Map: "/#map",
+  All: originalHome,
+  Projects: originalHome + "#work",
+  Experience: originalHome + "#experience",
+  Contact: originalHome + "#contact",
+  About: originalHome + "#about",
+  Map: originalHome + "#map",
 };
 
 export function getPagePath() {
@@ -32,7 +34,7 @@ export function getHomeSection(): HomeSection | null {
 export function getPortfolioView(): FilterName {
   if (getHomeSection()) return "All";
 
-  const href = "/" + window.location.hash;
+  const href = originalHome + window.location.hash;
   const view = (Object.keys(VIEW_HREFS) as FilterName[]).find((section) => VIEW_HREFS[section] === href);
   return view ?? "All";
 }

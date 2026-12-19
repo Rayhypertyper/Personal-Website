@@ -1,0 +1,175 @@
+:is(.contact-actions, .postcard) .action:focus-visible { border-radius: 100px }
+
+/* The top of the letter looks back up at the same shore as the hero. */
+.viewer.postcard {
+  --inset: clamp(1.35rem, 5vw, 2.5rem);
+  --line: color-mix(in srgb, var(--ink) 21%, transparent);
+  --error: #a42621;
+  width: min(41rem, 100% - 2rem);
+  max-height: calc(100dvh - 2rem);
+  text-align: left;
+}
+[data-theme=dark] .postcard { --error: #ffac9a }
+.postcard .postcard-close {
+  position: absolute;
+  z-index: 1;
+  top: .8rem;
+  right: .8rem;
+  background: color-mix(in srgb, var(--paper) 90%, transparent);
+  box-shadow: 0 1px 5px #07193321;
+}
+.postcard-sky {
+  position: relative;
+  overflow: hidden;
+  height: clamp(7rem, 22dvh, 9.75rem);
+  background: var(--sky) url(./art/hillside-day.avif) center 69% / cover no-repeat;
+  color: #2c4a67;
+}
+/* Continue the same distant hills behind the daylight treeline as in the hero. */
+:root:not([data-theme=dark]) .postcard-sky::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: url(./art/campus-day.avif) center 69% / cover no-repeat;
+  mask-image: linear-gradient(90deg, black 41%, transparent 46%), linear-gradient(transparent 12%, black 36%);
+  mask-composite: intersect;
+}
+[data-theme=dark] .postcard-sky { background-image: url(./art/hillside-night.avif); color: #ebf6ff }
+.postcard-sky svg { position: absolute; width: 27%; top: 20%; opacity: .75 }
+.postcard-sky img { position: absolute; top: 21%; left: 23%; width: 8.5%; transform: rotate(-17deg) }
+.postcard-paper { position: relative; padding: 1.6rem var(--inset) 2.25rem }
+.postcard-paper h2 { font-size: clamp(2rem, 6vw, 2.75rem) }
+
+/* A perforated goose stamp, cancelled in Waterloo. */
+.postage {
+  position: absolute;
+  top: -2.4rem;
+  right: var(--inset);
+  width: 10.75rem;
+  pointer-events: none;
+  user-select: none;
+  filter: drop-shadow(0 1px 1px #0b26322e);
+}
+.postage-stamp {
+  width: 5rem;
+  height: 6rem;
+  margin-left: auto;
+  padding: .5rem;
+  transform: rotate(7deg);
+  background: #fffdf0;
+  mask:
+    radial-gradient(circle at top, transparent 1.9px, black 2.3px) top left / 8px 100%,
+    radial-gradient(circle at bottom, transparent 1.9px, black 2.3px) top left / 8px 100%,
+    radial-gradient(circle at left, transparent 1.9px, black 2.3px) top left / 100% 8px,
+    radial-gradient(circle at right, transparent 1.9px, black 2.3px) top left / 100% 8px;
+  mask-composite: intersect;
+}
+.postage-stamp > div {
+  height: 100%;
+  background: linear-gradient(#91d6ff, #dbf6ff 66%, #96ca62 66% 76%, #ffedc5 76%);
+  border: 1px solid #2b537a66;
+  color: #1c344d;
+  display: grid;
+  justify-items: center;
+  align-content: end;
+  gap: .23rem;
+  font: 400 .875rem/1.45 var(--font-display);
+  letter-spacing: -.04em;
+}
+.postage-stamp img { width: 2.9rem }
+.postmark { width: 72%; position: absolute; left: 0; top: 2.25rem; transform: rotate(-10deg); color: var(--secondary) }
+
+/* The rules follow the baselines even as a long message scrolls. */
+.postcard :is(input, textarea) {
+  display: block;
+  min-width: 0;
+  width: 100%;
+  color: var(--ink);
+  background: none;
+  border: 0;
+  border-radius: 0;
+  padding: 0;
+  font: inherit;
+  font-size: 1rem;
+  font-weight: 500;
+  caret-color: var(--focus);
+}
+.postcard :is(input, textarea)::placeholder { color: var(--secondary); opacity: 1 }
+.postcard textarea {
+  --leading: 2.125rem;
+  margin-block: 1.4rem 1.5rem;
+  height: calc(4 * var(--leading));
+  line-height: var(--leading);
+  font-size: 1.125rem;
+  resize: vertical;
+  min-height: calc(3 * var(--leading));
+  background: linear-gradient(transparent calc(100% - 1px), var(--line) 0) local 0 0 / 100% var(--leading);
+}
+.postcard-signature {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: .3rem clamp(1.5rem, 4vw, 3rem);
+  align-items: center;
+}
+.postcard-signature label {
+  display: grid;
+  grid-template-columns: 4.5rem 1fr;
+  align-items: center;
+  font-weight: 720;
+}
+.postcard input { height: 2.6rem; border-bottom: 1px solid var(--line) }
+.postcard :is(input, textarea):focus {
+  outline: none;
+  --line: color-mix(in srgb, var(--focus) 60%, transparent);
+  box-shadow: 0 1px var(--focus);
+}
+.postcard :is(input, textarea)[aria-invalid=true] { --line: var(--error); box-shadow: 0 1px var(--error) }
+.postcard-signature .action { grid-area: 1 / 2 / 3; align-self: end; min-width: 11.5rem }
+.postcard-signature .action:disabled { opacity: .8; cursor: progress }
+.postcard-signature .action:not(:disabled):hover svg { transform: translate(2px, -2px) }
+#postcard-error { outline: none; color: var(--error); font-weight: 650; font-size: .96rem }
+#postcard-error:not(:empty) { margin-top: 1rem }
+.postcard-receipt h2 { outline: none }
+.postcard-receipt p { color: var(--copy); margin-block: 1rem 1.75rem; font-size: 1.1rem }
+
+@media (max-width: 38rem) {
+  .postcard .postcard-close { top: .6rem; right: .6rem }
+  .postcard-sky { height: clamp(6.25rem, 29vw, 8.5rem) }
+  .postcard-sky svg { width: 36%; top: 17% }
+  .postcard-sky img { width: 11%; left: 31%; top: 19% }
+  .postcard-paper { padding-block: 1.35rem 1.5rem }
+  .postage { transform: scale(.75); transform-origin: right top; top: -1.75rem }
+  .postcard textarea { margin-block: 1rem; --leading: 1.875rem; font-size: 1.05rem }
+  .postcard-signature { grid-template-columns: minmax(0, 1fr) }
+  .postcard-signature .action { grid-area: auto; margin-top: 1.2rem }
+  .postcard-receipt h2 { padding-top: 2rem }
+}
+@media (max-width: 23.75rem) {
+  .viewer.postcard { width: calc(100% - 1.25rem); --inset: 1.125rem }
+  .postage { transform: scale(.64) }
+}
+@media (max-height: 38rem) {
+  .postcard textarea { height: calc(3 * var(--leading)); margin-block: .85rem }
+  .postcard-paper { padding-bottom: 1.15rem }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .postcard-signature .action:disabled svg { animation: posting .9s linear infinite }
+  .postcard[data-status=sent] .postcard-sky img { animation: mail-flight 1.45s ease-in forwards }
+  .postcard[data-status=sent] .postcard-sky svg { animation: fade-trail .7s ease-out forwards }
+  .postcard[data-status=sent] .postmark { animation: cancel-stamp .3s ease-out }
+  @keyframes posting { to { transform: rotate(360deg) } }
+  @keyframes mail-flight {
+    40% { transform: translate(210%, 30%) rotate(8deg) }
+    to { transform: translate(950%, -180%) rotate(-20deg) }
+  }
+  @keyframes fade-trail { to { opacity: 0 } }
+  @keyframes cancel-stamp {
+    from { transform: rotate(-15deg) scale(1.5); opacity: 0 }
+    70% { transform: rotate(-10deg) scale(.93); opacity: 1 }
+  }
+}
+@media (forced-colors: active) {
+  .postcard :is(input, textarea) { border: 1px solid CanvasText }
+  .postcard :is(input, textarea):focus { outline: 2px solid Highlight }
+}

@@ -7,7 +7,7 @@ A responsive React and TypeScript portfolio for Ray Xu.
 - Full-screen landing hero with a project still and navigation to Work, Experience, and Contact.
 - Project showcase featuring Invisiboard and AirCAD.
 - Experience timeline, about section, and Waterloo/Ottawa location globe.
-- Animated contact experience with local development preview and hosted email delivery.
+- The illustrated Waterloo postcard at `/#contact` and the rocket form at `/original/#contact` share one inbox.
 - Light and dark themes with responsive layouts and reduced-motion support.
 - Opt-in six-stop recruiter tour with page spotlights, keyboard navigation,
   typed narration and project metrics, automatic pacing, pause/resume,
@@ -21,7 +21,7 @@ A responsive React and TypeScript portfolio for Ray Xu.
 - Vite
 - Tailwind CSS and custom CSS
 - React Three Fiber, Three.js, and MapLibre assets
-- Resend for hosted contact-form delivery
+- Formspree for contact-form delivery on GitHub Pages
 
 ## Local development
 
@@ -32,15 +32,17 @@ npm install
 npm run dev
 ```
 
-The site is available at `http://localhost:5173`. Contact submissions are previewed locally and are not sent anywhere during development.
+The site is available at `http://localhost:5173`. Open `/preview/` for the illustrated portfolio in development. The production build serves it at the homepage.
+The postcard sends real messages even on the development server. The original rocket form previews its animation locally and sends only in production builds.
 
 ## Environment
 
-The production contact form uses a server-side Resend API key. Copy `.env.example`, replace the placeholder value, and configure the resulting `RESEND_API_KEY` as a secret on the hosted site. Keep the key server-side; it must not use a `VITE_` prefix or be included in browser code.
+Both forms post the sender’s name, reply email and message to the existing Formspree form in [`src/contact-delivery.ts`](src/contact-delivery.ts).
+The recipient and notification settings are managed in Formspree. GitHub Pages needs no email API key.
 
 Set `VITE_CONTACT_EMAIL` and `VITE_RESUME_URL` to the public email address and
-résumé destination before building to enable direct recruiter links. If either
-is empty, its action uses the contact form instead. Tour targets, ordering, and demo timestamps live in `src/components/GuidedTour.tsx`.
+résumé destination before building to enable direct recruiter links. The postcard works with both values empty.
+Tour targets, ordering, and demo timestamps live in `src/components/GuidedTour.tsx`.
 
 ## Guided tour implementation switch
 
