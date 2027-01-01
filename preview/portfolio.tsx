@@ -179,7 +179,7 @@ function Projects({ show }: { show: (project: Project) => void }) {
         {featured.map(project => (
           <button type="button" className="project" key={project.id} onClick={() => show(project)}
             aria-label={"Explore " + project.title} aria-describedby={project.id + "-summary"} aria-haspopup="dialog">
-            <span className="cover" aria-hidden="true"><span className={project.id} /></span>
+            <span className="cover" data-demo-origin={project.id === "invisiboard" ? "keyboard" : project.id} aria-hidden="true"><span className={project.id} /></span>
             <span className="work-title">{project.title}</span>
             <span className="summary" id={project.id + "-summary"}>{project.summary}</span>
             {!all && <span className="highlight"><project.icon aria-hidden="true" />{project.highlight}</span>}

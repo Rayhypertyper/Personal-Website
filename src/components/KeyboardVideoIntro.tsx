@@ -14,7 +14,7 @@ const KEYBOARD_CLIP: TourDemoSource = {
   playbackRate: 1.65,
 };
 
-export function KeyboardVideoIntro({ onComplete }: { onComplete: () => void }) {
+export function KeyboardVideoIntro({ onComplete, onBeforeExit }: { onComplete: () => void; onBeforeExit?: () => void }) {
   const stageRef = useRef<HTMLDivElement>(null);
   const finishingRef = useRef(false);
   const [paused, setPaused] = useState(false);
@@ -27,7 +27,10 @@ export function KeyboardVideoIntro({ onComplete }: { onComplete: () => void }) {
     if (page) page.inert = true;
     const onVisibilityChange = () => setHidden(document.hidden);
     const onKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") onComplete();
+      if (event.key === "Escape") {
+        onBeforeExit?.();
+        onComplete();
+      }
     };
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const onMotionChange = () => setReducedMotion(motion.matches);
@@ -42,14 +45,14 @@ export function KeyboardVideoIntro({ onComplete }: { onComplete: () => void }) {
       document.removeEventListener("keydown", onKeyDown);
       motion.removeEventListener("change", onMotionChange);
     };
-  }, [onComplete]);
+  }, [onBeforeExit, onComplete]);
 
   return createPortal(
     <TourDemo source={KEYBOARD_CLIP} presentation="standalone" active paused={paused} hidden={hidden}
       reducedMotion={reducedMotion} stageRef={stageRef} finishingRef={finishingRef}
       onPauseChange={setPaused} onFullscreenChange={() => {}}
       onEntered={() => { delete document.documentElement.dataset.keyboardIntro; }}
-      onPlaybackBlocked={() => { setBlocked(true); setPaused(true); }} onAdvance={onComplete}>
+      onPlaybackBlocked={() => { setBlocked(true); setPaused(true); }} onBeforeExit={onBeforeExit} onAdvance={onComplete}>
       {blocked ? <button className="keyboard-video-intro__play" type="button" onClick={() => { setBlocked(false); setPaused(false); }}>Play video</button> : null}
     </TourDemo>,
     document.body,

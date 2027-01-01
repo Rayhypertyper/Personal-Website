@@ -23,12 +23,14 @@ const routes = [
   },
   {
     path: "keyboard",
+    illustrated: true,
     title: "Invisiboard | Ray Xu",
     description:
       "Invisiboard, an end-to-end machine learning system that detects and recognizes keystrokes using a webcam.",
   },
   {
     path: "aircad",
+    illustrated: true,
     title: "AirCAD | Ray Xu",
     description: "AirCAD, a hand gesture and pen controlled CAD app by Ray Xu.",
   },
@@ -39,17 +41,21 @@ const routes = [
   },
 ];
 
-const setMeta = (html, key, value) =>
-  html.replace(
-    new RegExp(`(<meta (?:name|property)="${key}" content=")[^"]*(")`),
-    (_, start, end) => `${start}${value}${end}`,
-  );
+const setMeta = (html, key, value) => {
+  const tag = new RegExp(`(<meta (?:name|property)="${key}" content=")[^"]*(")`);
+  if (tag.test(html)) return html.replace(tag, (_, start, end) => `${start}${value}${end}`);
+  const attribute = key.startsWith("og:") ? "property" : "name";
+  return html.replace("</head>", `  <meta ${attribute}="${key}" content="${value}" />\n</head>`);
+};
 
 const template = await readFile(resolve(dist, "client", "index.html"), "utf8");
 
-for (const { path, title, description } of routes) {
+const illustrated = await readFile(resolve(dist, "client", "preview", "index.html"), "utf8");
+const publicPortfolio = illustrated.replace(/^.*<meta name="robots".*\n/m, "");
+
+for (const { path, title, description, illustrated } of routes) {
   const url = `${siteOrigin}/${path ? `${path}/` : ""}`;
-  let html = template
+  let html = (illustrated ? publicPortfolio : template)
     .replaceAll("__SITE_ORIGIN__", siteOrigin)
     .replace(
       /<title>[^<]*<\/title>/,
@@ -61,14 +67,20 @@ for (const { path, title, description } of routes) {
   html = setMeta(html, "twitter:title", title);
   html = setMeta(html, "twitter:description", description);
 
+  if (illustrated) {
+    html = html.replace('<html lang="en">', '<html lang="en" style="background: #090a0c">');
+    html = setMeta(html, "og:type", "website");
+    html = setMeta(html, "og:image", `${siteOrigin}/og-integrated.png`);
+    html = setMeta(html, "twitter:card", "summary_large_image");
+    html = setMeta(html, "twitter:image", `${siteOrigin}/og-integrated.png`);
+  }
+
   const directory = resolve(dist, "client", path);
   await mkdir(directory, { recursive: true });
   await writeFile(resolve(directory, "index.html"), html);
 }
 
-const illustrated = await readFile(resolve(dist, "client", "preview", "index.html"), "utf8");
-const homepage = illustrated
-  .replace(/^.*<meta name="robots".*\n/m, "")
+const homepage = publicPortfolio
   .replace("<title>Ray Xu — Software Engineer · Design preview</title>",
     `<title>Ray Xu | Software Engineer</title>\n    <link rel="canonical" href="${siteOrigin}/" />`);
 await writeFile(resolve(dist, "client", "index.html"), homepage);

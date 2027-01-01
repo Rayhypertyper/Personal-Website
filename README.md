@@ -110,12 +110,12 @@ and browser-specific verification limits.
 
 `/keyboard` opens a muted, full-viewport Invisiboard clip from 0:44 to
 1:03 at 1.65× speed. It then uses the tour's zoom-out animation to reveal the
-Projects page at `/projects` and stops. Escape skips the clip; reduced motion
+Invisiboard card in the illustrated portfolio at `/#projects` and stops. Escape skips the clip; reduced motion
 returns directly without the zoom. Both routes have static entry documents for
 direct visits and refreshes on GitHub Pages.
 
 `/aircad` opens the AirCAD demo from 0:30.8–0:40 at normal speed, muted for autoplay,
-then zooms into its video card on `/projects` and stops. It has its own static
+then zooms into its card in the illustrated portfolio at `/#projects` and stops. It has its own static
 entry document, supports Escape, and skips the zoom for reduced motion.
 The first tap or key press enables audio without restarting the clip. If the browser
 blocks muted autoplay too, that interaction starts playback with audio.

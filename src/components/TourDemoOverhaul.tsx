@@ -108,12 +108,15 @@ export function TourDemo({ source, active, paused, hidden, reducedMotion, stageR
     const top = player.top - bounds.top + (player.height - height) / 2;
     if (posterRef.current) Object.assign(posterRef.current.style, { left: `${left}px`, top: `${top}px`, width: `${width}px`, height: `${height}px` });
     if (progressRef.current) Object.assign(progressRef.current.style, { left: `${left}px`, top: `${top + height - 2}px`, width: `${width}px` });
-    const originElement = source.origin?.isConnected ? source.origin : document.querySelector<HTMLElement>(`[data-tour-target="${source.stopId}"] .projects-feature__media`);
+    const originElement = source.origin?.isConnected ? source.origin : document.querySelector<HTMLElement>(
+      `[data-demo-origin="${source.stopId}"], [data-tour-target="${source.stopId}"] .projects-feature__media`,
+    );
     const origin = originElement?.getBoundingClientRect();
-    if (!origin || !width || !height || !origin.width || !origin.height || reducedMotion) return [{ opacity: 0 }, { opacity: 1 }];
-    const scale = coversPlayer ? Math.max(origin.width / width, origin.height / height) : origin.width / width;
-    const cropWidth = coversPlayer ? origin.width / scale : width;
-    const cropHeight = coversPlayer ? origin.height / scale : height;
+    if (!originElement || !origin || !width || !height || !origin.width || !origin.height || reducedMotion) return [{ opacity: 0 }, { opacity: 1 }];
+    const cropToOrigin = coversPlayer || originElement.hasAttribute("data-demo-origin");
+    const scale = cropToOrigin ? Math.max(origin.width / width, origin.height / height) : origin.width / width;
+    const cropWidth = cropToOrigin ? origin.width / scale : width;
+    const cropHeight = cropToOrigin ? origin.height / scale : height;
     const cropLeft = left + (width - cropWidth) / 2;
     const cropTop = top + (height - cropHeight) * cropAnchor;
     return [

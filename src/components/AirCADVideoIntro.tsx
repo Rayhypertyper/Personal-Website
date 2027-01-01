@@ -7,7 +7,7 @@ import "../aircad-video-intro.css";
 const ignore = () => {};
 const AIRCAD_INTRO = { ...AIRCAD_DEMO, playbackRate: 1 };
 
-export function AirCADVideoIntro({ onComplete }: { onComplete: () => void }) {
+export function AirCADVideoIntro({ onComplete, onBeforeExit }: { onComplete: () => void; onBeforeExit?: () => void }) {
   const stageRef = useRef<HTMLDivElement>(null);
   const finishingRef = useRef(false);
   const awaitingGestureRef = useRef(true);
@@ -22,10 +22,11 @@ export function AirCADVideoIntro({ onComplete }: { onComplete: () => void }) {
     media?.scrollIntoView({ block: "center", behavior: "instant" });
   }, []);
 
+  const prepareExit = onBeforeExit ?? prepareProjects;
   const finish = useCallback(() => {
-    prepareProjects();
+    prepareExit();
     onComplete();
-  }, [onComplete, prepareProjects]);
+  }, [onComplete, prepareExit]);
 
   const awaitPlaybackGesture = useCallback(() => {
     awaitingGestureRef.current = true;
@@ -73,7 +74,7 @@ export function AirCADVideoIntro({ onComplete }: { onComplete: () => void }) {
       reducedMotion={reducedMotion} stageRef={stageRef} finishingRef={finishingRef}
       onPauseChange={setPaused} onFullscreenChange={ignore}
       onEntered={() => { delete document.documentElement.dataset.aircadIntro; }}
-      onPlaybackBlocked={awaitPlaybackGesture} onBeforeExit={prepareProjects} onAdvance={finish} />,
+      onPlaybackBlocked={awaitPlaybackGesture} onBeforeExit={prepareExit} onAdvance={onComplete} />,
     document.body,
   );
 }
