@@ -1,14 +1,16 @@
 import { ArrowLeft, ArrowRight, ArrowUpRight, Pause, Play, RotateCcw, X } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { ProjectDemoLoop } from "../src/components/ProjectDemoLoop";
 import { featured, type Project } from "./work";
 
 type ViewerProps = {
   project: Project | "tour";
+  introPlaying: boolean;
   onDismiss: () => void;
 };
 
-export function ProjectViewer({ project, onDismiss }: ViewerProps) {
+export function ProjectViewer({ project, introPlaying, onDismiss }: ViewerProps) {
+  const fromIntro = useRef(introPlaying).current;
   const dialog = useRef<HTMLDialogElement>(null);
   const clip = useRef<HTMLVideoElement>(null);
   const touring = project === "tour";
@@ -20,14 +22,19 @@ export function ProjectViewer({ project, onDismiss }: ViewerProps) {
   const { title, recording, screenshot } = current;
   const playing = touring && !paused && !hidden && !ended;
 
-  useEffect(() => {
+  // Keep the viewer underneath the fullscreen clip until its exit finishes.
+  useLayoutEffect(() => {
     const element = dialog.current!;
+    if (introPlaying) element.show();
+    else element.showModal();
+    return () => element.close();
+  }, [introPlaying]);
+
+  useEffect(() => {
     const onVisibility = () => setHidden(document.hidden);
     document.addEventListener("visibilitychange", onVisibility);
-    element.showModal();
     return () => {
       document.removeEventListener("visibilitychange", onVisibility);
-      element.close();
     };
   }, []);
 
@@ -57,7 +64,7 @@ export function ProjectViewer({ project, onDismiss }: ViewerProps) {
 
   const last = index === featured.length - 1;
   return (
-    <dialog ref={dialog} className="viewer" aria-labelledby="viewer-title"
+    <dialog ref={dialog} className="viewer" data-from-intro={fromIntro} aria-labelledby="viewer-title"
       onCancel={onDismiss}
       onClick={event => { if (event.target === event.currentTarget) onDismiss(); }}
       onKeyDown={event => {
@@ -85,7 +92,7 @@ export function ProjectViewer({ project, onDismiss }: ViewerProps) {
                 muted playsInline preload="auto" onError={() => setPaused(true)} />
             ) : (
               <ProjectDemoLoop className="loop" title={title} src={recording.clip} poster={recording.poster}
-                width={1280} height={current.id === "aircad" ? 720 : 832} suspended={hidden} />
+                width={1280} height={current.id === "aircad" ? 720 : 832} suspended={hidden || introPlaying} />
             )
           ) : (
             <a href={screenshot} target="_blank" rel="noreferrer" aria-label="Open full-size Scout screenshot">

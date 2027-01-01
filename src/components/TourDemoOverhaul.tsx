@@ -108,12 +108,13 @@ export function TourDemo({ source, active, paused, hidden, reducedMotion, stageR
     const top = player.top - bounds.top + (player.height - height) / 2;
     if (posterRef.current) Object.assign(posterRef.current.style, { left: `${left}px`, top: `${top}px`, width: `${width}px`, height: `${height}px` });
     if (progressRef.current) Object.assign(progressRef.current.style, { left: `${left}px`, top: `${top + height - 2}px`, width: `${width}px` });
-    const originElement = source.origin?.isConnected ? source.origin : document.querySelector<HTMLElement>(
-      `[data-demo-origin="${source.stopId}"], [data-tour-target="${source.stopId}"] .projects-feature__media`,
-    );
+    const viewerMedia = standalone ? document.querySelector<HTMLElement>(".viewer[open] .demo") : null;
+    const originElement = viewerMedia ?? (source.origin?.isConnected ? source.origin : document.querySelector<HTMLElement>(
+      `[data-tour-target="${source.stopId}"] .projects-feature__media`,
+    ));
     const origin = originElement?.getBoundingClientRect();
     if (!originElement || !origin || !width || !height || !origin.width || !origin.height || reducedMotion) return [{ opacity: 0 }, { opacity: 1 }];
-    const cropToOrigin = coversPlayer || originElement.hasAttribute("data-demo-origin");
+    const cropToOrigin = coversPlayer || viewerMedia !== null;
     const scale = cropToOrigin ? Math.max(origin.width / width, origin.height / height) : origin.width / width;
     const cropWidth = cropToOrigin ? origin.width / scale : width;
     const cropHeight = cropToOrigin ? origin.height / scale : height;
@@ -121,7 +122,7 @@ export function TourDemo({ source, active, paused, hidden, reducedMotion, stageR
     const cropTop = top + (height - cropHeight) * cropAnchor;
     return [
       { transform: `translate(${origin.left - bounds.left - cropLeft * scale}px, ${origin.top - bounds.top - cropTop * scale}px) scale(${scale})`,
-        clipPath: `inset(${cropTop}px ${Math.max(0, bounds.width - cropLeft - cropWidth)}px ${Math.max(0, bounds.height - cropTop - cropHeight)}px ${cropLeft}px round ${12 / scale}px)` },
+        clipPath: `inset(${cropTop}px ${Math.max(0, bounds.width - cropLeft - cropWidth)}px ${Math.max(0, bounds.height - cropTop - cropHeight)}px ${cropLeft}px round ${viewerMedia ? 0 : 12 / scale}px)` },
       { transform: "none", clipPath: "inset(0px round 0px)" },
     ];
   };

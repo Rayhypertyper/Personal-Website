@@ -58,7 +58,7 @@ export const featured: Project[] = [
     highlight: "Real-time detection at 24 FPS",
     icon: Scan,
     detail: "MediaPipe tracks both hands at 24 frames per second. I trained two models on the motion over time. One detects a keypress and the other identifies which key was pressed.",
-    result: "94.98% press precision and 96.55% recall on 666 held-out presses from one typist with a calibrated camera.",
+    result: "95%+ press precision and 95%+ recall in a development session with one typist and a calibrated camera.",
     stack: "Python · PyTorch · MediaPipe · NumPy · OpenCV",
     github: "https://github.com/Rayhypertyper/Invisiboard",
     recording: { clip: "/invisible-keyboard-preview.mp4", full: KEYBOARD_DEMO_SRC, poster: "/invisible-keyboard-intro-poster.jpg" },

@@ -271,8 +271,8 @@ function Contact({ onWrite }: { onWrite: () => void }) {
   );
 }
 
-export function Portfolio() {
-  const [viewer, setViewer] = useState<Project | "tour" | "postcard" | null>(null);
+export function Portfolio({ initialProject, introPlaying }: { initialProject?: Project; introPlaying: boolean }) {
+  const [viewer, setViewer] = useState<Project | "tour" | "postcard" | null>(initialProject ?? null);
   const openPostcard = () => setViewer("postcard");
   const [night, setNight] = useState(() => document.documentElement.dataset.theme === "dark");
   const scene = useRef<HTMLDivElement>(null);
@@ -306,7 +306,7 @@ export function Portfolio() {
       </main>
       <Contact onWrite={openPostcard} />
       <Postcard open={viewer === "postcard"} onDismiss={() => setViewer(null)} />
-      {viewer && viewer !== "postcard" && <ProjectViewer project={viewer} onDismiss={() => setViewer(null)} />}
+      {viewer && viewer !== "postcard" && <ProjectViewer project={viewer} introPlaying={introPlaying} onDismiss={() => setViewer(null)} />}
     </>
   );
 }
